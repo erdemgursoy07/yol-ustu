@@ -1,88 +1,53 @@
-import { Pressable, ScrollView, View } from 'react-native';
-import { Ikon, ikonlar } from './Ikon';
-import { AnaDugme } from './ortak';
+import { useState } from 'react';
+import { Image, Pressable, View } from 'react-native';
+import { Harita } from './Harita';
+import { ikonlar } from './Ikon';
+import { Dugme, Hap, Levha, SaatSecici, UstSerit, Yuvarlak } from './ortak';
 import { Yazi } from './Yazi';
 import { useDurum } from './durum';
 import { saatYaz } from './plan';
-import { kategoriler, renk } from './tema';
-import { iller, populerRotalar } from './veri';
-
-const ilAdi = (id: string) => iller.find((i) => i.id === id)!.ad;
+import { renk } from './tema';
 
 export function AraEkrani() {
   const d = useDurum();
-  const saat = (fark: number) => d.setKalkis((d.kalkis + fark + 1440) % 1440);
+  const [levha, setLevha] = useState(346);
+  const uclar = [
+    { uc: 'nereden' as const, etiket: 'Nereden', ad: d.rota.baslangic.ad, renk: renk.yazi },
+    { uc: 'nereye' as const, etiket: 'Nereye', ad: d.rota.bitis.ad, renk: renk.turuncu },
+  ];
   return (
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 20, gap: 20 }}>
-      <View style={{ gap: 4 }}>
-        <Yazi boyut={20} agirlik="siyah" renk={renk.yesil}>Yol Üstü</Yazi>
-        <Yazi boyut={32} agirlik="siyah" accessibilityRole="header">Yolda nerede duralım?</Yazi>
-      </View>
-
-      <View style={{ backgroundColor: renk.yesil, borderRadius: 18, padding: 6 }}>
-        <View style={{ borderWidth: 2, borderColor: '#FFFFFF', borderRadius: 13, padding: 16, gap: 14 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <View style={{ flex: 1, gap: 6 }}>
-              {([['nereden', 'Nereden', d.rota.baslangic.ad], ['nereye', 'Nereye', d.rota.bitis.ad]] as const).map(([uc, etiket, ad]) => (
-                <Pressable key={uc} onPress={() => d.sehirSor(uc)} accessibilityRole="button" accessibilityLabel={`${etiket}: ${ad}. Değiştir`}>
-                  <Yazi boyut={14} renk="#FFFFFF">{etiket}</Yazi>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                    <Yazi boyut={ad.length > 11 ? 24 : 30} agirlik="cokKalin" renk="#FFFFFF" style={{ lineHeight: 36 }}>{ad}</Yazi>
-                    <Ikon d={ikonlar.asagi} renk="#FFFFFF" boyut={20} kalinlik={3} />
-                  </View>
-                </Pressable>
-              ))}
-            </View>
-            <Pressable onPress={d.yonDegistir} accessibilityRole="button" accessibilityLabel="Yönü değiştir"
-              style={{ width: 52, height: 52, borderWidth: 2, borderColor: '#FFFFFF', borderRadius: 12, alignItems: 'center', justifyContent: 'center' }}>
-              <Ikon d={ikonlar.degistir} renk="#FFFFFF" />
+    <>
+      <Harita rota={d.rota} boyut={d.boyut} ust={70} alt={levha} />
+      <UstSerit
+        sol={<Hap stil={{ flexDirection: 'row', gap: 10, paddingLeft: 7 }}>
+          <Image source={require('./icon.png')} style={{ width: 38, height: 38, borderRadius: 10 }} accessibilityIgnoresInvertColors />
+          <Yazi boyut={20} agirlik="siyah" accessibilityRole="header">Yol Üstü</Yazi>
+        </Hap>}
+        sag={<Pressable onPress={() => d.git('acim')} accessibilityRole="button">
+          <Hap koyu><Yazi boyut={17} agirlik="cokKalin" renk="#FFFFFF">Acıktım</Yazi></Hap>
+        </Pressable>} />
+      <Levha olcul={setLevha}>
+        <View style={{ backgroundColor: renk.gri, borderRadius: 22, paddingHorizontal: 18, paddingVertical: 4 }}>
+          {uclar.map((u, i) => (
+            <Pressable key={u.uc} onPress={() => d.sehirSor(u.uc)} accessibilityRole="button" accessibilityLabel={`${u.etiket}: ${u.ad}. Değiştir`}
+              style={{ height: 66, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+              <View style={{ width: 18, height: 18, borderRadius: 9, borderWidth: 5, borderColor: u.renk }} />
+              <View style={{ flex: 1, height: 66, justifyContent: 'center', borderTopWidth: i ? 1 : 0, borderColor: '#DDE3E0' }}>
+                <Yazi boyut={14} renk={renk.soluk}>{u.etiket}</Yazi>
+                <Yazi boyut={u.ad.length > 12 ? 21 : 25} agirlik="siyah" style={{ lineHeight: 30 }}>{u.ad}</Yazi>
+              </View>
             </Pressable>
-          </View>
-          <View style={{ height: 2, backgroundColor: '#FFFFFF' }} />
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Yazi boyut={16} agirlik="orta" renk="#FFFFFF">Kalkış saati</Yazi>
-            <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 8 }}>
-              <Pressable onPress={() => saat(-15)} accessibilityRole="button" accessibilityLabel="15 dakika erken" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-                <Ikon d={ikonlar.eksi} renk={renk.yesil} boyut={20} kalinlik={3} />
-              </Pressable>
-              <Yazi boyut={18} agirlik="kalin" style={{ minWidth: 52, textAlign: 'center' }}>{saatYaz(d.kalkis)}</Yazi>
-              <Pressable onPress={() => saat(15)} accessibilityRole="button" accessibilityLabel="15 dakika geç" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-                <Ikon d={ikonlar.arti} renk={renk.yesil} boyut={20} kalinlik={3} />
-              </Pressable>
-            </View>
+          ))}
+          <View style={{ position: 'absolute', right: 14, top: 43 }}>
+            <Yuvarlak ikon={ikonlar.degistir} ad="Yönü değiştir" bas={d.yonDegistir} boyut={54} golgeli />
           </View>
         </View>
-      </View>
-
-      <View style={{ gap: 10 }}>
-        <Yazi boyut={18} agirlik="cokKalin" accessibilityRole="header">Önce ne arıyorsun?</Yazi>
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          {kategoriler.map((k) => {
-            const acik = d.kategori === k.id;
-            const on = acik ? '#FFFFFF' : k.renk;
-            return (
-              <Pressable key={k.id} onPress={() => d.setKategori(k.id)} accessibilityRole="button" accessibilityState={{ selected: acik }}
-                style={{ flex: 1, height: 92, borderRadius: 14, borderWidth: 2, borderColor: k.renk, backgroundColor: acik ? k.renk : renk.kagit, alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-                <Ikon d={k.ikon} renk={on} boyut={28} kalinlik={2} />
-                <Yazi agirlik="kalin" renk={on}>{k.ad}</Yazi>
-              </Pressable>
-            );
-          })}
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: 14, paddingLeft: 4 }}>
+          <Yazi boyut={17} agirlik="kalin">Kalkış saati</Yazi>
+          <SaatSecici saat={saatYaz(d.kalkis)} degistir={(f) => d.setKalkis((d.kalkis + f + 1440) % 1440)} />
         </View>
-      </View>
-
-      <AnaDugme yazi="Molaları göster" bas={() => d.git('rota')} />
-
-      <View>
-        <Yazi boyut={18} agirlik="cokKalin" accessibilityRole="header">Çok gidilen yollar</Yazi>
-        {populerRotalar.map(([a, b], i) => (
-          <Pressable key={a + b} onPress={() => d.rotaSec(a, b)} accessibilityRole="button"
-            style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: i ? 1 : 0, borderColor: renk.cizgi }}>
-            <Yazi boyut={16} agirlik="orta">{ilAdi(a)} – {ilAdi(b)}</Yazi>
-            <Ikon d={ikonlar.ileri} renk={renk.yesil} boyut={20} kalinlik={2.6} />
-          </Pressable>
-        ))}
-      </View>
-    </ScrollView>
+        <Dugme yazi="Molaları göster" bas={() => d.git('rota')} />
+      </Levha>
+    </>
   );
 }

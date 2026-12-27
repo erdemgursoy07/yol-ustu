@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { acikMi, gunSaati, planYap, saatYaz, sureYaz } from './plan.ts';
-import { enIyiUc, rotaYap } from './rota.ts';
+import { acikMi, enIyiYol, enKisaSira, gunSaati, kapaliDuraklar, planYap, saatYaz, sureYaz } from './plan.ts';
+import { enIyiSec, rotaYap } from './rota.ts';
 
 const oku = (ad) => JSON.parse(readFileSync(new URL(`./${ad}.json`, import.meta.url), 'utf8'));
 const iller = oku('iller');
@@ -30,7 +30,7 @@ test('mekân verisi düzgün', () => {
   }
 });
 
-test('6.480 rotanın hepsinde her kategoride 3 öneri çıkar', () => {
+test('6.480 rotanın hepsinde her kategoride 5 öneri çıkar', () => {
   let sayi = 0;
   for (const a of iller) for (const b of iller) {
     if (a === b) continue;
@@ -38,8 +38,8 @@ test('6.480 rotanın hepsinde her kategoride 3 öneri çıkar', () => {
     const r = rotaYap(veri, a.id, b.id);
     assert.ok(r.km > 0 && r.sureDk > 0 && Number.isFinite(r.sureDk), `${a.ad}-${b.ad}`);
     for (const k of ['yemek', 'gezi', 'konak']) {
-      const uc = enIyiUc(r, k, puanla);
-      assert.equal(new Set(uc.map((y) => y.id)).size, 3, `${a.ad}-${b.ad}: ${k}`);
+      const bes = enIyiSec(r, k, puanla);
+      assert.equal(new Set(bes.map((y) => y.id)).size, 5, `${a.ad}-${b.ad}: ${k}`);
     }
   }
   assert.equal(sayi, 6480);
@@ -53,15 +53,26 @@ test('bilinen yollar doğru illerden geçer', () => {
   assert.ok(rotaYap(veri, 'ankara', 'izmir').yerler.some((y) => y.id === 'manisa-sardes-antik-kenti'));
 });
 
-test('plan yol sırasına dizilir, konaklamada ertesi gün 09.00 çıkılır', () => {
+test('plan en kısa sıraya dizilir, konaklamada ertesi gün 09.00 çıkılır', () => {
   const r = rotaYap(veri, 'istanbul', 'izmir');
-  const p = planYap(r, ['manisa-can-kofte', 'bursa-iskender-efendi-konagi'], 645);
-  assert.deepEqual(p.duraklar.map((d) => d.yer.il), ['bursa', 'manisa']);
+  const bul = (...id) => id.map((x) => r.yerler.find((y) => y.id === x));
+  const sira = enKisaSira(r, bul('manisa-can-kofte', 'bursa-iskender-efendi-konagi', 'bursa-golyazi'));
+  assert.deepEqual(sira.map((y) => y.id), ['bursa-iskender-efendi-konagi', 'bursa-golyazi', 'manisa-can-kofte']);
   assert.equal(planYap(r, [], 600).toplamDk, r.sureDk);
   const otel = r.yerler.find((y) => y.kategori === 'konak' && y.il === 'balikesir');
-  const g = planYap(r, [otel.id], 645);
+  const g = planYap(r, [otel], 645);
   assert.equal(saatYaz(g.duraklar[0].ayrilis), '09:00');
   assert.equal(g.gunFarki, 1);
+});
+
+test('en iyi yol, kapalı yere denk gelmeyen kalkış saatini bulur', () => {
+  const r = rotaYap(veri, 'istanbul', 'izmir');
+  const yer = r.yerler.filter((y) => y.id === 'bursa-tarihi-bursa-carsi-kebapcisi');
+  const saatBul = (id, gun) => gunSaati(google[id], gun);
+  assert.equal(kapaliDuraklar(planYap(r, yer, 540).duraklar, saatBul).length, 1);
+  const e = enIyiYol(r, yer, 540, saatBul);
+  assert.equal(e.kapali, 0);
+  assert.equal(saatYaz(e.kalkis), '09:30');
 });
 
 test('saat hesapları', () => {

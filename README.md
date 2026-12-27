@@ -2,11 +2,11 @@
 
 **Ye. Gez. Dinlen.** Türkiye'de şehirler arası araba yolculuğunda nerede durulacağını gösteren mobil uygulama.
 
-81 il arasındaki **6.480 rotanın** hepsi çalışır. Uygulama yolun geçtiği illeri bulur ve yol üstündeki en iyi 3 yemek, 3 gezi ve 3 konaklama yerini önerir. iPhone ve Android aynı koddan çalışır (Expo / React Native).
+81 il arasındaki **6.480 rotanın** hepsi çalışır. Uygulama yolun geçtiği illeri bulur ve yol üstündeki en iyi 5 yemek, 5 gezi ve 5 konaklama yerini gösterir. Kullanıcı istediklerini planına ekler. iPhone ve Android aynı koddan çalışır (Expo / React Native).
 
-| Açılış | En iyi 3 | Yol şeridi | Plan |
+| Açılış | En iyi 5 | Mekân | Plan |
 |---|---|---|---|
-| ![Açılış](acilis.png) | ![En iyi 3](rota.png) | ![Yol şeridi](serit.png) | ![Plan](plan.png) |
+| ![Açılış](acilis.png) | ![En iyi 5](rota.png) | ![Mekân](detay.png) | ![Plan](plan.png) |
 
 ## Telefonda çalıştırma
 
@@ -32,10 +32,12 @@ Tarayıcıda görmek için: `npm run web`
 | Oteller | `konak.json` |
 | Puan, yorum sayısı, çalışma saatleri | `google-ornek.json` |
 | İllerin meşhur lezzetleri | `iller.json` |
-| Ana sayfadaki "Çok gidilen yollar" | `veri.ts` |
+| Şehir seçiminde ilk görünen iller | `veri.ts` |
 | Renkler | `tema.ts` |
 | Açılış animasyonu ve süresi | `AcilisEkrani.tsx` |
-| Rota bulma ve en iyi 3 seçimi | `rota.ts` |
+| Rota bulma ve en iyi 5 seçimi | `rota.ts` |
+| Plan, saatler ve "En iyi yol" | `plan.ts` |
+| Ekranlar | `ekranlar/` |
 | Uygulama adı ve ikon | `app.json`, `icon.png` |
 
 Mekân eklemek ve sıralamayı değiştirmek için: [mekan-ekleme.md](mekan-ekleme.md)
@@ -44,7 +46,9 @@ Mekân eklemek ve sıralamayı değiştirmek için: [mekan-ekleme.md](mekan-ekle
 
 1. **Yol:** İller arası karayolu mesafelerinden en kısa yol bulunur (`mesafeler.json`).
 2. **Yerler:** Yolun geçtiği ve çok yakınındaki illerin yerleri alınır, her birinin yoldan kaç dakika saptırdığı hesaplanır.
-3. **En iyi 3:** Yol üçe bölünür, her parçadan puanı en yüksek yer seçilir. Böylece öneriler tek şehre yığılmaz. Az yorumlu yüksek puanlar öne geçmesin diye puan, yorum sayısıyla dengelenir.
+3. **En iyi 5:** Yol beşe bölünür, her parçadan puanı en yüksek yer seçilir. Böylece öneriler tek şehre yığılmaz. Az yorumlu yüksek puanlar öne geçmesin diye puan, yorum sayısıyla dengelenir.
+4. **En iyi yol:** Seçilen yerler en kısa sıraya dizilir. Düğmeye basınca kapalı yere denk gelmeyen, istenen saate en yakın kalkış bulunur (en fazla 6 saat kaydırır).
+5. **Acıktım:** Konuma ya da seçilen ile göre öndeki en yakın, o an açık yemek yerini bulur. Konum telefondan çıkmaz, hiçbir yere kaydedilmez.
 
 ## Kontrol
 

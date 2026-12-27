@@ -37,10 +37,24 @@ export function ilYolu(veri: Veri, basla: number, bitis: number): number[] {
 // Türkiye ölçeğinde yeterli düz koordinat (km).
 const nokta = (p: { enlem: number; boylam: number }) => ({ x: p.boylam * 111.3 * Math.cos((39 * Math.PI) / 180), y: p.enlem * 111.3 });
 
-const uzaklik = (a: { enlem: number; boylam: number }, b: { enlem: number; boylam: number }) => {
+export const uzaklik = (a: { enlem: number; boylam: number }, b: { enlem: number; boylam: number }) => {
   const [p, q] = [nokta(a), nokta(b)];
   return Math.hypot(p.x - q.x, p.y - q.y);
 };
+
+function yolaYaklas(cizgi: YolNoktasi[], konum: { enlem: number; boylam: number }) {
+  const p = nokta(konum);
+  let en = { uzak: Infinity, km: 0, dk: 0 };
+  for (let i = 1; i < cizgi.length; i++) {
+    const [d1, d2] = [cizgi[i - 1], cizgi[i]];
+    const [a, b] = [nokta(d1), nokta(d2)];
+    const [vx, vy] = [b.x - a.x, b.y - a.y];
+    const t = Math.min(1, Math.max(0, ((p.x - a.x) * vx + (p.y - a.y) * vy) / (vx * vx + vy * vy || 1)));
+    const uzak = Math.hypot(p.x - a.x - t * vx, p.y - a.y - t * vy);
+    if (uzak < en.uzak) en = { uzak, km: d1.km + t * (d2.km - d1.km), dk: d1.dk + t * (d2.dk - d1.dk) };
+  }
+  return en;
+}
 
 export function rotaYap(veri: Veri, baslaId: string, bitisId: string): Rota {
   const { iller, mesafeler } = veri;
@@ -84,16 +98,7 @@ export function rotaYap(veri: Veri, baslaId: string, bitisId: string): Rota {
 
   const yerler = veri.yerler.filter((y) => ilgiliId.has(y.il)).map((y): RotaYeri => {
     // Yerin yola en yakın noktasını bul.
-    const p = nokta(y);
-    let en = { uzak: Infinity, km: 0, dk: 0 };
-    for (let i = 1; i < cizgi.length; i++) {
-      const [d1, d2] = [cizgi[i - 1], cizgi[i]];
-      const [a, b] = [nokta(d1), nokta(d2)];
-      const [vx, vy] = [b.x - a.x, b.y - a.y];
-      const t = Math.min(1, Math.max(0, ((p.x - a.x) * vx + (p.y - a.y) * vy) / (vx * vx + vy * vy || 1)));
-      const uzak = Math.hypot(p.x - a.x - t * vx, p.y - a.y - t * vy);
-      if (uzak < en.uzak) en = { uzak, km: d1.km + t * (d2.km - d1.km), dk: d1.dk + t * (d2.dk - d1.dk) };
-    }
+    const en = yolaYaklas(cizgi, y);
     return {
       ...y,
       ilAd: iller.find((i) => i.id === y.il)!.ad,
@@ -109,24 +114,33 @@ export function rotaYap(veri: Veri, baslaId: string, bitisId: string): Rota {
 }
 
 /**
- * Bir kategoride en iyi 3. Yol üçe bölünür, her parçadan en yüksek puanlı yer seçilir;
- * böylece öneriler tek şehre yığılmaz. Başlangıç ve bitiş ili ancak arada yer yoksa kullanılır.
+ * Bir kategoride en iyi yerler, yol sırasında. Yol eşit parçalara bölünür ve her parçadan
+ * en yüksek puanlı yer seçilir; böylece öneriler tek şehre yığılmaz. Başlangıç ve bitiş ili
+ * ancak arada yeterli yer yoksa kullanılır.
  */
-export function enIyiUc(rota: Rota, kategori: Kategori, puanla: (y: Yer) => number): RotaYeri[] {
+export function enIyiSec(rota: Rota, kategori: Kategori, puanla: (y: Yer) => number, adet = 5): RotaYeri[] {
   const hepsi = rota.yerler.filter((y) => y.kategori === kategori);
-  const deger = (y: RotaYeri) => puanla(y) - y.sapmaDk / 60 - (y.sira - 1) * 0.15;
   const uc = (y: Yer) => y.il === rota.baslangic.id || y.il === rota.bitis.id;
   const yakin = hepsi.filter((y) => !uc(y) && y.sapmaDk <= (kategori === 'gezi' ? 75 : 40));
   const secilen: RotaYeri[] = [];
   const ekle = (liste: RotaYeri[]) => {
     const kalan = liste.filter((y) => !secilen.includes(y));
     // Aynı ilden ikinci yer, ancak başka il kalmadıysa.
-    const yeniIl = kalan.filter((y) => !secilen.some((s) => s.il === y.il));
-    const [en] = (yeniIl.length ? yeniIl : kalan).sort((a, b) => deger(b) - deger(a));
+    const enAz = Math.min(...kalan.map((y) => secilen.filter((s) => s.il === y.il).length));
+    const [en] = kalan
+      .filter((y) => secilen.filter((s) => s.il === y.il).length === enAz)
+      .sort((a, b) => yerDegeri(b, puanla) - yerDegeri(a, puanla));
     if (en) secilen.push(en);
   };
-  for (let i = 0; i < 3; i++) ekle(yakin.filter((y) => y.km >= (rota.km * i) / 3 && y.km < (rota.km * (i + 1)) / 3));
-  while (secilen.length < 3 && yakin.some((y) => !secilen.includes(y))) ekle(yakin);
-  while (secilen.length < 3 && hepsi.some((y) => !secilen.includes(y))) ekle(hepsi);
-  return secilen.sort((a, b) => deger(b) - deger(a));
+  for (let i = 0; i < adet; i++) ekle(yakin.filter((y) => y.km >= (rota.km * i) / adet && y.km < (rota.km * (i + 1)) / adet));
+  while (secilen.length < adet && yakin.some((y) => !secilen.includes(y))) ekle(yakin);
+  while (secilen.length < adet && hepsi.some((y) => !secilen.includes(y))) ekle(hepsi);
+  return secilen.sort((a, b) => a.km - b.km);
+}
+
+export const yerDegeri = (y: RotaYeri, puanla: (y: Yer) => number) => puanla(y) - y.sapmaDk / 60 - (y.sira - 1) * 0.15;
+
+/** Bir konumun yol üzerindeki karşılığı: kaçıncı dakikadasın, yola kaç km uzaksın? */
+export function yoldakiYer(rota: Rota, konum: { enlem: number; boylam: number }) {
+  return yolaYaklas(rota.cizgi, konum);
 }

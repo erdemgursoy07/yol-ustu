@@ -2,7 +2,7 @@
   "expo": {
     "name": "Yol Üstü",
     "slug": "yol-ustu",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./icon.png",
     "userInterfaceStyle": "light",
@@ -30,6 +30,12 @@
           "backgroundColor": "#F47A42",
           "image": "./splash-icon.png",
           "imageWidth": 200
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Yol Üstü, önündeki en yakın molayı bulmak için konumunu kullanır."
         }
       ]
     ]

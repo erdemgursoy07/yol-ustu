@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { BackHandler } from 'react-native';
 import type { Ekran, Kategori, Rota, RotaYeri } from './tipler';
+import { enKisaSira } from './plan';
 import { iller, rotaBul } from './veri';
 
 const ANAHTAR = 'yol-ustu/plan-v2';
@@ -14,10 +15,11 @@ interface Durum {
   kategori: Kategori; setKategori: (k: Kategori) => void;
   kalkis: number; setKalkis: (dk: number) => void;
   yonDegistir: () => void;
-  rotaSec: (nereden: string, nereye: string) => void;
   /** Şehir listesi hangi uç için açık? */
   secilenUc: Uc; sehirSor: (u: Uc) => void; sehirSec: (id: string) => void;
-  plan: string[]; planDegistir: (id: string) => void;
+  /** Seçilen yerler, en kısa yol sırasında. */
+  plan: RotaYeri[]; planda: string[]; planDegistir: (id: string) => void;
+  boyut: { w: number; h: number };
   yer: RotaYeri; yerAc: (y: RotaYeri) => void;
 }
 
@@ -28,7 +30,7 @@ export const useDurum = () => {
   return d;
 };
 
-export function DurumSaglayici({ children }: { children: ReactNode }) {
+export function DurumSaglayici({ boyut, children }: { boyut: { w: number; h: number }; children: ReactNode }) {
   const [uclar, setUclar] = useState({ nereden: 'istanbul', nereye: 'izmir' });
   const [gecmis, setGecmis] = useState<Ekran[]>(['ara']);
   const [secilenUc, setSecilenUc] = useState<Uc>('nereden');
@@ -40,7 +42,8 @@ export function DurumSaglayici({ children }: { children: ReactNode }) {
 
   const rota = useMemo(() => rotaBul(uclar.nereden, uclar.nereye), [uclar]);
   // Başka rotaya geçince o yolda olmayan yerler planda görünmez.
-  const plan = useMemo(() => secimler.filter((id) => rota.yerler.some((y) => y.id === id)), [secimler, rota]);
+  const plan = useMemo(() => enKisaSira(rota, rota.yerler.filter((y) => secimler.includes(y.id))), [secimler, rota]);
+  const planda = useMemo(() => plan.map((y) => y.id), [plan]);
 
   // Plan telefonda saklanır, uygulama kapanınca kaybolmaz.
   useEffect(() => {
@@ -82,7 +85,6 @@ export function DurumSaglayici({ children }: { children: ReactNode }) {
       rota, ekran: gecmis[gecmis.length - 1], git, geri,
       kategori, setKategori, kalkis, setKalkis,
       yonDegistir: () => setUclar((u) => ({ nereden: u.nereye, nereye: u.nereden })),
-      rotaSec: (nereden, nereye) => { setUclar({ nereden, nereye }); git('rota'); },
       secilenUc, sehirSor: (u) => { setSecilenUc(u); git('sehir'); },
       sehirSec: (id) => {
         // Aynı şehir iki uca da seçilirse yön değiştirilir.
@@ -92,7 +94,7 @@ export function DurumSaglayici({ children }: { children: ReactNode }) {
         });
         geri();
       },
-      plan, planDegistir: (id) => setSecimler((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id])),
+      boyut, plan, planda, planDegistir: (id) => setSecimler((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id])),
       yer, yerAc: (y) => { setAcikYer(y); git('detay'); },
     }}>
       {children}

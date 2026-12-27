@@ -15,7 +15,7 @@ Dosyalar ana klasörde: `yemek.json`, `gezi.json`, `konak.json`. GitHub'da dosya
 | `enlem`, `boylam` | Google Haritalar'da yere sağ tıklayınca çıkan iki sayı |
 | `googlePlaceId` | Gezi yerlerinde yok, gerekmiyor |
 | `onem` | Sadece gezide. 3 mutlaka gör, 1 vaktin varsa. |
-| `neden` | İsteğe bağlı. "Neden burada durmalı?" bölümüne kendi cümleni yazmak için. |
+| `neden` | İsteğe bağlı. Mekân sayfasındaki açıklamaya kendi cümleni yazmak için. |
 
 - **Sevdiğin bir yeri öne çıkarmak:** `sira` değerini 1 yap, eski birinciye 2 ver.
 - **Yer silmek:** Satırını sil. Her ilde her kategoriden en az 2 yer kalmalı.

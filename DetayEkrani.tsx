@@ -1,89 +1,62 @@
-import { Linking, Pressable, ScrollView, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { View } from 'react-native';
+import { Harita } from './Harita';
 import { Ikon, ikonlar } from './Ikon';
-import { AnaDugme, puanYaz, sayiYaz } from './ortak';
+import { Dugme, Levha, puanYaz, sayiYaz, UstSerit, Yuvarlak } from './ortak';
 import { Yazi } from './Yazi';
 import { useDurum } from './durum';
 import { appleYer, googleYer } from './haritaLinki';
-import { acikMi, gunSaati, molasizVaris, saatYaz, saatYazisi, sureYaz } from './plan';
-import { kategoriBul, renk } from './tema';
-import { googleBilgisi, iller } from './veri';
+import { molasizVaris, saatYazisi, sureYaz } from './plan';
+import { renk } from './tema';
+import { googleBilgisi, iller, saatBul } from './veri';
+import { varisNotu } from './varisNotu';
 
 export function DetayEkrani() {
   const d = useDurum();
   const y = d.yer;
+  const [levha, setLevha] = useState(530);
   const g = googleBilgisi(y.id);
-  const k = kategoriBul(y.kategori);
-  const planda = d.plan.includes(y.id);
+  const planda = d.planda.includes(y.id);
   const varis = molasizVaris(y, d.kalkis);
+  const not = varisNotu(y, varis);
   const lezzet = iller.find((i) => i.id === y.il)!.lezzet;
-
-  // JavaScript haftayı pazardan, bizim veri pazartesiden başlatır.
-  const saat = gunSaati(g, new Date().getDay() + 6 + Math.floor(varis / 1440));
-  const durum = acikMi(varis, saat);
-  const not = y.molaDk === null ? 'Oda durumunu ve fiyatı yola çıkmadan sor.'
-    : durum === 'acik' ? 'Vardığında açık.'
-    : durum === 'erken' && saat ? `O saatte kapalı, ${saatYaz(saat[0])} gibi açılıyor. Kalkışı kaydırmayı düşün.`
-    : durum === 'gec' ? 'O saatte kapalı ya da kapanmak üzere. Daha erken çıkman gerekir.'
-    : durum === 'kapali' ? 'Vardığın gün kapalı. Başka bir yer seç.'
-    : 'Açık olup olmadığını gitmeden haritadan kontrol et.';
+  const yerler = useMemo(() => [y], [y]);
+  const odak = useMemo(() => [{ enlem: y.enlem - 0.18, boylam: y.boylam - 0.25 }, { enlem: y.enlem + 0.18, boylam: y.boylam + 0.25 }], [y]);
 
   const neden = y.neden ?? (y.kategori === 'gezi' ? `${y.ozet[0].toLocaleUpperCase('tr')}${y.ozet.slice(1)}. ${y.sapmaDk <= 20 ? 'Yola çok yakın, kısa bir mola için ideal.' : 'Yoldan biraz sapar, vaktin varsa uğra.'}`
-    : y.kategori === 'yemek' ? `${y.ilAd} ${lezzet} ile meşhur. Burası Google'da ${sayiYaz(g?.yorum ?? 0)} yorumla ${puanYaz(g?.puan ?? 0)} puan almış.`
-    : `Yolu bölmek için ${y.ilAd} iyi bir nokta. Google'da ${sayiYaz(g?.yorum ?? 0)} yorumla ${puanYaz(g?.puan ?? 0)} puan almış.`);
+    : y.kategori === 'yemek' ? `${y.ilAd} ${lezzet} ile meşhur. Google'da ${sayiYaz(g?.yorum ?? 0)} kişi burayı değerlendirmiş.`
+    : `Yolu bölmek için ${y.ilAd} iyi bir nokta. Google'da ${sayiYaz(g?.yorum ?? 0)} kişi burayı değerlendirmiş.`);
   const bilgiler = [
-    ['Google puanı', g ? `${puanYaz(g.puan)} (${sayiYaz(g.yorum)})` : "Google'a bak"],
-    ['Çalışma saatleri', y.molaDk === null ? '24 saat' : saatYazisi(saat)],
-    ['Yoldan sapma', `~${y.sapmaDk} dk`],
-    ['Önerilen mola', y.molaDk === null ? '1 gece' : sureYaz(y.molaDk)],
+    [g ? puanYaz(g.puan) : `~${y.km}. km`, g ? 'Google puanı' : 'yolun neresinde'],
+    [y.molaDk === null ? '24 saat' : saatYazisi(saatBul(y.id, Math.floor(varis / 1440))), y.molaDk === null ? 'giriş' : 'o gün'],
+    [`~${y.sapmaDk} dk`, 'yoldan sapma'],
+    [y.molaDk === null ? '1 gece' : sureYaz(y.molaDk), 'önerilen mola'],
   ];
-
   return (
-    <ScrollView style={{ flex: 1 }}>
-      <View style={{ backgroundColor: k.renk, padding: 6 }}>
-        <View style={{ borderWidth: 2, borderColor: '#FFFFFF', borderRadius: 13, minHeight: 190, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 16, justifyContent: 'space-between' }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Pressable onPress={d.geri} accessibilityRole="button" accessibilityLabel="Geri" style={{ width: 44, height: 44, marginLeft: -8, alignItems: 'center', justifyContent: 'center' }}>
-              <Ikon d={ikonlar.geri} renk="#FFFFFF" boyut={28} kalinlik={2.6} />
-            </Pressable>
-            <Ikon d={k.ikon} renk="#FFFFFF" boyut={64} kalinlik={1.7} />
-          </View>
-          <View style={{ gap: 6 }}>
-            <Yazi boyut={28} agirlik="siyah" renk="#FFFFFF" accessibilityRole="header">{y.ad}</Yazi>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Yazi boyut={17} agirlik="kalin" renk="#FFFFFF">{y.ilAd}{y.kategori !== 'gezi' && y.ozet !== 'Merkez' ? `, ${y.ozet}` : ''}</Yazi>
-              <Yazi boyut={17} agirlik="kalin" renk="#FFFFFF">~{y.km}. km</Yazi>
-            </View>
-          </View>
+    <>
+      <Harita rota={d.rota} boyut={d.boyut} ust={20} alt={levha} yerler={yerler} secili={y.id} etiket={y.ozet === 'Merkez' || y.kategori === 'gezi' ? y.ilAd : y.ozet} odak={odak} />
+      <UstSerit sol={<Yuvarlak ikon={ikonlar.geri} ad="Geri" bas={d.geri} golgeli />} />
+      <Levha olcul={setLevha}>
+        <Yazi boyut={y.ad.length > 24 ? 26 : 31} agirlik="siyah" accessibilityRole="header" numberOfLines={2}>{y.ad}</Yazi>
+        <Yazi boyut={17} style={{ marginTop: 8 }}>{neden}</Yazi>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 14 }}>
+          <Ikon d={ikonlar.saat} renk={not.kapali ? renk.uyari : renk.yesil} boyut={25} kalinlik={2.6} />
+          <Yazi boyut={16} agirlik="cokKalin" renk={not.kapali ? renk.uyari : renk.yazi} style={{ flex: 1 }}>{not.uzun}</Yazi>
         </View>
-      </View>
-
-      <View style={{ padding: 20, gap: 16 }}>
-        <View style={{ gap: 4 }}>
-          <Yazi boyut={18} agirlik="cokKalin" accessibilityRole="header">Neden burada durmalı?</Yazi>
-          <Yazi boyut={16}>{neden}</Yazi>
-        </View>
-        <View style={{ backgroundColor: renk.kagit, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12 }}>
-          <Yazi agirlik="cokKalin">Molasız gidersen {saatYaz(varis)} gibi buradasın</Yazi>
-          <Yazi renk={renk.soluk}>{not}</Yazi>
-        </View>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 12 }}>
-          {bilgiler.map(([ad, deger]) => (
-            <View key={ad} style={{ width: '50%' }}>
-              <Yazi boyut={14} renk={renk.soluk}>{ad}</Yazi>
-              <Yazi boyut={18} agirlik="cokKalin">{deger}</Yazi>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {bilgiler.map(([a, b]) => (
+            <View key={b} style={{ width: (d.boyut.w - 48) / 2 - 0.1, backgroundColor: renk.gri, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 11 }}>
+              <Yazi boyut={20} agirlik="siyah" numberOfLines={1}>{a}</Yazi>
+              <Yazi boyut={14} renk={renk.soluk}>{b}</Yazi>
             </View>
           ))}
         </View>
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          {[['Google Haritalar', googleYer(y)], ['Apple Haritalar', appleYer(y)]].map(([ad, link]) => (
-            <Pressable key={ad} onPress={() => Linking.openURL(link)} accessibilityRole="link"
-              style={{ flex: 1, minHeight: 48, borderWidth: 2, borderColor: renk.yazi, borderRadius: 12, alignItems: 'center', justifyContent: 'center' }}>
-              <Yazi agirlik="kalin">{ad}</Yazi>
-            </Pressable>
-          ))}
+        <View style={{ flexDirection: 'row', gap: 8, marginVertical: 12 }}>
+          <Dugme yazi="Google Haritalar" link={googleYer(y)} tur="sade" boy={50} stil={{ flex: 1 }} />
+          <Dugme yazi="Apple Haritalar" link={appleYer(y)} tur="sade" boy={50} stil={{ flex: 1 }} />
         </View>
-        <AnaDugme yazi={planda ? 'Planda, çıkar' : 'Plana ekle'} bas={() => d.planDegistir(y.id)} cizgili={planda} zemin={renk.yesil} />
-      </View>
-    </ScrollView>
+        <Dugme yazi={planda ? 'Plandan çıkar' : 'Plana ekle'} ikon={planda ? ikonlar.carpi : ikonlar.arti} tur={planda ? 'koyu' : 'ana'} bas={() => d.planDegistir(y.id)} />
+      </Levha>
+    </>
   );
 }

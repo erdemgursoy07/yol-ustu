@@ -1,107 +1,78 @@
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Harita } from './Harita';
 import { Ikon, ikonlar } from './Ikon';
-import { KategoriKutusu, KategoriSekmeleri, sayiYaz, YerSatiri } from './ortak';
-import { TurkiyeHaritasi } from './TurkiyeHaritasi';
+import { Dugme, Levha, puanYaz, RotaBasligi, sayiYaz, UstSerit, Yuvarlak } from './ortak';
 import { Yazi } from './Yazi';
 import { useDurum } from './durum';
-import { sureYaz } from './plan';
+import { molasizVaris, saatYaz, sureYaz } from './plan';
 import { kategoriBul, kategoriler, renk } from './tema';
-import { enIyiler } from './veri';
+import { degeri, enIyiler, googleBilgisi } from './veri';
+import { varisNotu } from './varisNotu';
 
-/** "En iyi 3" ve "Yol şeridi" aynı üst başlığı paylaşır. */
 export function RotaEkrani() {
   const d = useDurum();
-  const sekmeler = [['rota', 'En iyi 3'], ['serit', 'Yol şeridi']] as const;
+  const [levha, setLevha] = useState(342);
+  const yerler = useMemo(() => enIyiler(d.rota, d.kategori), [d.rota, d.kategori]);
+  // İlk açılan yer en yüksek puanlı olan; sonra kullanıcının seçtiği.
+  const [secim, setSecim] = useState<string | null>(d.yer.id);
+  const y = yerler.find((x) => x.id === secim) ?? [...yerler].sort((a, b) => degeri(b) - degeri(a))[0];
+  const g = googleBilgisi(y.id);
+  const planda = d.planda.includes(y.id);
+  const varis = molasizVaris(y, d.kalkis);
+  const not = varisNotu(y, varis);
+  const k = kategoriBul(d.kategori);
+  const bilgiler = [
+    g ? [puanYaz(g.puan), 'Google'] : [`${y.km}.`, 'km'],
+    [`${y.sapmaDk} dk`, 'yoldan'],
+    y.molaDk === null ? ['1', 'gece'] : [sureYaz(y.molaDk), 'mola'],
+  ];
   return (
-    <View style={{ flex: 1 }}>
-      <View style={{ backgroundColor: renk.yesil, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 10, gap: 10 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12 }}>
-          <Yazi boyut={d.rota.baslangic.ad.length + d.rota.bitis.ad.length > 16 ? 20 : 24} agirlik="cokKalin" renk="#FFFFFF" accessibilityRole="header" style={{ flex: 1 }}>{d.rota.baslangic.ad} – {d.rota.bitis.ad}</Yazi>
-          <Yazi boyut={14} renk="#FFFFFF" style={{ textAlign: 'right' }}>{sayiYaz(d.rota.km)} km{'\n'}~{sureYaz(d.rota.sureDk)}</Yazi>
-        </View>
-        <View style={{ flexDirection: 'row', borderWidth: 2, borderColor: '#FFFFFF', borderRadius: 10, overflow: 'hidden' }} accessibilityRole="tablist">
-          {sekmeler.map(([id, ad]) => {
-            const acik = d.ekran === id;
+    <>
+      <Harita rota={d.rota} boyut={d.boyut} ust={70} alt={levha} yerler={yerler} secili={y.id} etiket={saatYaz(varis)} planda={d.planda} ac={(x) => setSecim(x.id)} />
+      <UstSerit sol={<Yuvarlak ikon={ikonlar.geri} ad="Geri" bas={d.geri} golgeli />}
+        orta={<RotaBasligi ad={`${d.rota.baslangic.ad} – ${d.rota.bitis.ad}`} alt={`${sayiYaz(d.rota.km)} km, ${sureYaz(d.rota.sureDk)}`} />}
+        sag={<Yuvarlak ad={`Planım, ${d.plan.length} mola`} bas={() => d.git('plan')} zemin={renk.yazi} golgeli><Yazi boyut={20} agirlik="siyah" renk="#FFFFFF">{d.plan.length}</Yazi></Yuvarlak>} />
+      <Levha olcul={setLevha}>
+        <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: 18, backgroundColor: renk.gri }}>
+          {kategoriler.map((c) => {
+            const acik = c.id === d.kategori;
             return (
-              <Pressable key={id} onPress={() => d.git(id)} accessibilityRole="tab" accessibilityState={{ selected: acik }}
-                style={{ flex: 1, height: 44, alignItems: 'center', justifyContent: 'center', backgroundColor: acik ? '#FFFFFF' : renk.yesil }}>
-                <Yazi agirlik="kalin" renk={acik ? renk.yesil : '#FFFFFF'}>{ad}</Yazi>
+              <Pressable key={c.id} onPress={() => d.setKategori(c.id)} accessibilityRole="tab" accessibilityState={{ selected: acik }}
+                style={{ flex: 1, height: 46, borderRadius: 15, flexDirection: 'row', gap: 7, alignItems: 'center', justifyContent: 'center', backgroundColor: acik ? c.renk : 'transparent' }}>
+                <Ikon d={c.ikon} renk={acik ? '#FFFFFF' : c.renk} boyut={21} kalinlik={2.2} />
+                <Yazi boyut={16} agirlik="cokKalin" renk={acik ? '#FFFFFF' : c.renk}>{c.ad}</Yazi>
               </Pressable>
             );
           })}
         </View>
-      </View>
-      {d.ekran === 'serit' ? <YolSeridi /> : <EnIyiUc />}
-    </View>
-  );
-}
-
-function EnIyiUc() {
-  const d = useDurum();
-  const [genislik, setGenislik] = useState(0);
-  const yerler = useMemo(() => enIyiler(d.rota, d.kategori), [d.rota, d.kategori]);
-  return (
-    <ScrollView style={{ flex: 1, backgroundColor: renk.kagit }} onLayout={(e) => setGenislik(e.nativeEvent.layout.width)} stickyHeaderIndices={[1]}>
-      <View>{genislik > 0 && <TurkiyeHaritasi rota={d.rota} yerler={yerler} genislik={genislik} yukseklik={300} ac={d.yerAc} />}</View>
-      <KategoriSekmeleri secili={d.kategori} sec={d.setKategori} />
-      <View style={{ paddingLeft: 20, paddingRight: 12, paddingTop: 6 }}>
-        <Yazi boyut={14} renk={renk.soluk}>Bu yolun en iyi 3'ü{d.kategori === 'gezi' ? '.' : ", Google puanı ve yorum sayısına göre."}</Yazi>
-        {yerler.map((y, i) => (
-          <View key={y.id} style={{ borderBottomWidth: 1, borderColor: '#DCE3DE' }}>
-            <YerSatiri yer={y} bas={() => d.yerAc(y)} bas2={() => d.planDegistir(y.id)} planda={d.plan.includes(y.id)}
-              sol={<Yazi boyut={34} agirlik="siyah" renk={kategoriBul(y.kategori).renk} style={{ width: 24 }}>{i + 1}</Yazi>} />
+        <Pressable onPress={() => d.yerAc(y)} accessibilityRole="button" accessibilityLabel={`${y.ad}, ayrıntıları aç`}
+          style={{ height: 92, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <View style={{ flex: 1 }}>
+            <Yazi boyut={y.ad.length > 24 ? 20 : 24} agirlik="siyah" numberOfLines={2}>{y.ad}</Yazi>
+            <Yazi renk={not.kapali ? renk.uyari : renk.soluk} numberOfLines={1} style={{ marginTop: 3 }}>{y.ilAd}, {not.kisa}</Yazi>
           </View>
-        ))}
-        <Pressable onPress={() => d.git('aday')} accessibilityRole="button"
-          style={{ height: 52, paddingRight: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Yazi agirlik="kalin" renk={renk.yesil}>Yoldaki diğer yerlere bak</Yazi>
-          <Ikon d={ikonlar.ileri} renk={renk.yesil} boyut={22} kalinlik={2.6} />
+          <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: renk.gri, alignItems: 'center', justifyContent: 'center' }}>
+            <Ikon d={ikonlar.sag} renk={renk.yazi} boyut={22} kalinlik={2.8} />
+          </View>
         </Pressable>
-      </View>
-    </ScrollView>
-  );
-}
-
-function YolSeridi() {
-  const d = useDurum();
-  // İl başına her kategoriden, yola yakın en iyi yer.
-  const gruplar = useMemo(() => d.rota.iller.map(({ il, km }) => ({
-    il, km,
-    yerler: kategoriler
-      .map((k) => d.rota.yerler.filter((y) => y.il === il.id && y.kategori === k.id && y.sapmaDk <= 90).sort((a, b) => a.sira - b.sira)[0])
-      .filter((y) => y !== undefined),
-  })), [d.rota]);
-  return (
-    <ScrollView style={{ flex: 1 }}>
-      <View style={{ paddingTop: 18, paddingRight: 16, paddingBottom: 24, paddingLeft: 70, gap: 18, overflow: 'hidden' }}>
-        <View style={{ position: 'absolute', left: 22, top: 0, bottom: 0, width: 28, backgroundColor: renk.asfalt }}>
-          {Array.from({ length: gruplar.length * 9 + 4 }, (_, i) => (
-            <View key={i} style={{ position: 'absolute', top: i * 32, left: 12, width: 4, height: 16, backgroundColor: '#FFFFFF' }} />
-          ))}
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 14 }}>
+          {bilgiler.map(([a, b]) => <Yazi key={b} boyut={16}><Yazi boyut={18} agirlik="siyah">{a}</Yazi> {b}</Yazi>)}
         </View>
-        {gruplar.map((g) => (
-          <View key={g.il.id} style={{ gap: 6 }}>
-            <View style={{ position: 'absolute', left: -46, top: 6, width: 24, height: 24, borderRadius: 12, backgroundColor: '#FFFFFF', borderWidth: 6, borderColor: renk.yesil }} />
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: renk.yesil, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6 }}>
-              <Yazi boyut={18} agirlik="cokKalin" renk="#FFFFFF" accessibilityRole="header">{g.il.ad}</Yazi>
-              <Yazi agirlik="kalin" renk="#FFFFFF">{g.km === 0 ? 'Başlangıç' : `~${g.km}. km`}</Yazi>
-            </View>
-            {g.yerler.map((y) => (
-              <Pressable key={y.id} onPress={() => d.yerAc(y)} accessibilityRole="button"
-                style={{ backgroundColor: renk.kagit, borderRadius: 10, padding: 8, paddingRight: 12, flexDirection: 'row', alignItems: 'center', gap: 11 }}>
-                <KategoriKutusu kategori={y.kategori} />
-                <View style={{ flex: 1 }}>
-                  <Yazi agirlik="cokKalin">{y.ad}</Yazi>
-                  <Yazi boyut={14} renk={renk.soluk}>{y.ozet === 'Merkez' ? 'Şehir merkezi' : y.ozet}</Yazi>
-                </View>
-                <Yazi boyut={14} agirlik="kalin">+{y.sapmaDk} dk</Yazi>
+        <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
+          {yerler.map((x, i) => {
+            const acik = x.id === y.id;
+            const ekli = d.planda.includes(x.id);
+            return (
+              <Pressable key={x.id} onPress={() => setSecim(x.id)} accessibilityRole="button" accessibilityState={{ selected: acik }} accessibilityLabel={`${i + 1}. seçenek, ${x.ad}, ${x.ilAd}${ekli ? ', planda' : ''}`}
+                style={{ flex: 1, height: 46, borderRadius: 15, borderWidth: 2, borderColor: acik ? k.renk : ekli ? renk.yazi : renk.cizgi, backgroundColor: ekli ? renk.yazi : renk.kagit, alignItems: 'center', justifyContent: 'center' }}>
+                {ekli ? <Ikon d={ikonlar.tik} renk="#FFFFFF" boyut={20} kalinlik={3.4} /> : <Yazi boyut={18} agirlik="siyah" renk={acik ? k.renk : renk.soluk}>{i + 1}</Yazi>}
               </Pressable>
-            ))}
-          </View>
-        ))}
-        <Yazi boyut={14} renk={renk.soluk}>Sağdaki süre, otoyoldan sapmanın yola eklediği yaklaşık dakika.</Yazi>
-      </View>
-    </ScrollView>
+            );
+          })}
+        </View>
+        <Dugme yazi={planda ? 'Plandan çıkar' : 'Plana ekle'} ikon={planda ? ikonlar.carpi : ikonlar.arti} tur={planda ? 'sade' : 'ana'} bas={() => d.planDegistir(y.id)} />
+      </Levha>
+    </>
   );
 }

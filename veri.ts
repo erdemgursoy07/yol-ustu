@@ -1,5 +1,6 @@
-import { enIyiUc, rotaYap, type Veri } from './rota';
-import type { GoogleBilgi, Il, Kategori, Rota, Yer } from './tipler';
+import { gunSaati } from './plan';
+import { enIyiSec, rotaYap, yerDegeri, type Veri } from './rota';
+import type { GoogleBilgi, Il, Kategori, Rota, RotaYeri, Yer } from './tipler';
 import googleOrnek from './google-ornek.json';
 import haritaVerisi from './harita.json';
 import illerVerisi from './iller.json';
@@ -29,8 +30,13 @@ export function puanla(y: Yer): number {
 
 const veri: Veri = { iller, mesafeler, yerler, yolNoktalari, puanla };
 export const rotaBul = (nereden: string, nereye: string): Rota => rotaYap(veri, nereden, nereye);
-export const enIyiler = (rota: Rota, kategori: Kategori) => enIyiUc(rota, kategori, puanla);
+export const enIyiler = (rota: Rota, kategori: Kategori) => enIyiSec(rota, kategori, puanla);
+export const degeri = (y: RotaYeri) => yerDegeri(y, puanla);
 
-export const populerRotalar: [string, string][] = [
-  ['istanbul', 'izmir'], ['ankara', 'antalya'], ['istanbul', 'trabzon'], ['ankara', 'izmir'], ['adana', 'sanliurfa'],
-];
+/** Bir yerin saati. gun: 0 bugün, 1 yarın. */
+export const saatBul = (yerId: string, gun: number) =>
+  // JavaScript haftayı pazardan, bizim veri pazartesiden başlatır.
+  gunSaati(googleBilgisi(yerId), new Date().getDay() + 6 + gun);
+
+/** Şehir seçiminde ilk görünen iller. */
+export const cokSecilenler = ['istanbul', 'ankara', 'izmir', 'antalya', 'bursa', 'adana', 'konya', 'gaziantep', 'trabzon', 'mugla', 'kayseri', 'samsun'];

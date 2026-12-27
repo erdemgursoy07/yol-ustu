@@ -1,5 +1,6 @@
 // Saat ve plan hesapları.
 import type { GoogleBilgi, GunSaati, Rota, RotaYeri } from './tipler';
+import { uzaklik } from './rota.ts';
 
 const GUN = 1440;
 
@@ -43,21 +44,70 @@ export function acikMi(varis: number, s: GunSaati | undefined): 'acik' | 'erken'
 /** Hiç mola vermeden gidilirse bu yere varış dakikası. */
 export const molasizVaris = (yer: RotaYeri, kalkis: number) => kalkis + yer.dk + yer.sapmaDk / 2;
 
+/** İki durak arasındaki yol. Birbirine yakın duraklarda ana yola dönülmez. */
+function ara(rota: Rota, a: RotaYeri | null, b: RotaYeri | null) {
+  if (a && b) {
+    const km = uzaklik(a, b);
+    if (km < 25) return Math.max(5, (km * 1.35 * 60) / 45);
+  }
+  const [d1, d2] = [a ? a.dk : 0, b ? b.dk : rota.sureDk];
+  return Math.abs(d2 - d1) + (a ? a.sapmaDk / 2 : 0) + (b ? b.sapmaDk / 2 : 0);
+}
+
+const yolSuresi = (rota: Rota, sira: RotaYeri[]) =>
+  [...sira, null].reduce<{ t: number; onceki: RotaYeri | null }>((s, y) => ({ t: s.t + ara(rota, s.onceki, y), onceki: y }), { t: 0, onceki: null }).t;
+
+/** Seçilen yerleri toplam yolu en kısa yapan sıraya dizer. 7'den fazla durakta yol sırası kullanılır. */
+export function enKisaSira(rota: Rota, yerler: RotaYeri[]): RotaYeri[] {
+  const temel = [...yerler].sort((a, b) => a.dk - b.dk);
+  if (temel.length < 2 || temel.length > 7) return temel;
+  let en = temel;
+  let enSure = yolSuresi(rota, temel);
+  const dene = (secili: RotaYeri[], kalan: RotaYeri[]) => {
+    if (!kalan.length) {
+      const t = yolSuresi(rota, secili);
+      if (t < enSure - 0.5) { en = secili; enSure = t; }
+      return;
+    }
+    kalan.forEach((y, i) => dene([...secili, y], [...kalan.slice(0, i), ...kalan.slice(i + 1)]));
+  };
+  dene([], temel);
+  return en;
+}
+
 export interface PlanDuragi { yer: RotaYeri; varis: number; ayrilis: number }
 
-export function planYap(rota: Rota, secilenler: string[], kalkis: number) {
+export function planYap(rota: Rota, sira: RotaYeri[], kalkis: number) {
   let saat = kalkis;
-  let dk = 0;
-  const duraklar: PlanDuragi[] = rota.yerler.filter((y) => secilenler.includes(y.id)).map((yer) => {
-    saat += yer.dk - dk + yer.sapmaDk / 2;
-    dk = yer.dk;
+  let onceki: RotaYeri | null = null;
+  const duraklar: PlanDuragi[] = [];
+  for (const yer of sira) {
+    saat += ara(rota, onceki, yer);
     const varis = saat;
     // Konaklamada ertesi sabah 09.00'da yola devam edilir.
     saat = yer.molaDk === null ? (Math.floor((saat - 5 * 60) / GUN) + 1) * GUN + 9 * 60 : saat + yer.molaDk;
-    const durak = { yer, varis, ayrilis: saat };
-    saat += yer.sapmaDk / 2;
-    return durak;
-  });
-  saat += rota.sureDk - dk;
-  return { duraklar, varis: saat, toplamDk: saat - kalkis, gunFarki: Math.floor(saat / GUN) };
+    duraklar.push({ yer, varis, ayrilis: saat });
+    onceki = yer;
+  }
+  saat += ara(rota, onceki, null);
+  return { duraklar, varis: saat, toplamDk: saat - kalkis, ekYolDk: yolSuresi(rota, sira) - rota.sureDk, gunFarki: Math.floor(saat / GUN) };
+}
+
+export type SaatBul = (yerId: string, gun: number) => GunSaati | undefined;
+
+export const kapaliDuraklar = (duraklar: PlanDuragi[], saatBul: SaatBul) =>
+  duraklar.filter((d) => ['erken', 'gec', 'kapali'].includes(acikMi(d.varis, saatBul(d.yer.id, Math.floor(d.varis / GUN)))));
+
+/** En iyi yol: en kısa sıra ve durakların hepsinin açık olduğu, istenen saate en yakın kalkış. */
+export function enIyiYol(rota: Rota, yerler: RotaYeri[], kalkis: number, saatBul: SaatBul) {
+  const sira = enKisaSira(rota, yerler);
+  let en = { kalkis, kapali: kapaliDuraklar(planYap(rota, sira, kalkis).duraklar, saatBul).length };
+  for (let fark = 15; fark <= 360 && en.kapali > 0; fark += 15) {
+    for (const k of [kalkis + fark, kalkis - fark]) {
+      if (k < 5 * 60 || k > 21 * 60) continue;
+      const kapali = kapaliDuraklar(planYap(rota, sira, k).duraklar, saatBul).length;
+      if (kapali < en.kapali) en = { kalkis: k, kapali };
+    }
+  }
+  return { sira, ...en };
 }

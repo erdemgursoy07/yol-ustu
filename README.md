@@ -35,6 +35,7 @@ Tarayıcıda görmek için: `npm run web`
 | Şehir seçiminde ilk görünen iller | `veri.ts` |
 | "Buradan ne alınır?" ürünleri | `yoresel.json` |
 | Bayram ve tatil günleri (her yıl güncelle) | `gun.ts` |
+| İlk açılıştaki 3 sayfalık tanıtım | `TanitimEkrani.tsx` |
 | Renkler | `tema.ts` |
 | Açılış animasyonu ve süresi | `AcilisEkrani.tsx` |
 | Rota bulma ve en iyi 5 seçimi | `rota.ts` |

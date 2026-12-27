@@ -74,7 +74,7 @@ export function RotaEkrani() {
             ))}
           </View>
         )}
-        <YerKartlari key={`${d.kategori}${kapaliGorunur}`} yerler={yerler} secili={y.id} sec={setSecim} ac={d.yerAc} genislik={d.boyut.w} kalkis={d.kalkis} saatBul={d.saatBul} />
+        <YerKartlari key={`${d.kategori}${kapaliGorunur}`} yerler={yerler} secili={y.id} sec={setSecim} ac={d.yerAc} genislik={d.boyut.w} kalkis={d.kalkis} saatBul={d.saatBul} cerceve={k.renk} />
         <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
           {yerler.map((x, i) => {
             const on = x.id === y.id;

@@ -8,6 +8,7 @@ import { enKisaSira, type SaatBul } from './plan';
 import { iller, rotaBul, saatBulucu } from './veri';
 
 const ANAHTAR = 'yol-ustu/plan-v3';
+const TANITIM_ANAHTARI = 'yol-ustu/tanitim-v1';
 const ESKI_ANAHTAR = 'yol-ustu/plan-v2';
 type Uc = 'nereden' | 'nereye';
 type Yon = 'gidis' | 'donus';
@@ -35,6 +36,8 @@ interface Durum {
   /** Plandaki bir yeri başkasıyla değiştirir. */
   yerineKoy: (eski: string, yeni: string) => void;
   boyut: { w: number; h: number };
+  /** İlk kullanım tanıtımı açık mı? */
+  tanitim: boolean; tanitimAc: () => void; tanitimBitir: () => void;
   yer: RotaYeri; yerAc: (y: RotaYeri) => void;
 }
 
@@ -65,6 +68,12 @@ export function DurumSaglayici({ boyut, children }: { boyut: { w: number; h: num
   const [kategori, setKategori] = useState<Kategori>('yemek');
   const [acikYer, setAcikYer] = useState<RotaYeri | null>(null);
   const [yuklendi, setYuklendi] = useState(false);
+  const [tanitim, setTanitim] = useState(false);
+
+  // Tanıtım sadece ilk açılışta kendiliğinden çıkar.
+  useEffect(() => {
+    AsyncStorage.getItem(TANITIM_ANAHTARI).then((g) => { if (!g) setTanitim(true); }).catch(() => {});
+  }, []);
 
   const donuste = yon === 'donus' && kayit.donus !== null;
   const { secimler, kalkis, tarih: istenen } = donuste ? kayit.donus! : kayit.gidis;
@@ -149,6 +158,8 @@ export function DurumSaglayici({ boyut, children }: { boyut: { w: number; h: num
         });
         geri();
       },
+      tanitim, tanitimAc: () => setTanitim(true),
+      tanitimBitir: () => { setTanitim(false); AsyncStorage.setItem(TANITIM_ANAHTARI, '1').catch(() => {}); },
       boyut, plan, planda,
       planDegistir: (id) => degistir(({ secimler: p }) => ({ secimler: p.includes(id) ? p.filter((x) => x !== id) : [...p, id] })),
       yerineKoy: (eski, yeni) => degistir(({ secimler: p }) => ({ secimler: [...p.filter((x) => x !== eski && x !== yeni), yeni] })),

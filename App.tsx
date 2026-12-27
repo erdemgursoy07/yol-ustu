@@ -15,6 +15,7 @@ import { HavaEkrani } from './HavaEkrani';
 import { PlanEkrani } from './PlanEkrani';
 import { RotaEkrani } from './RotaEkrani';
 import { SehirEkrani } from './SehirEkrani';
+import { TanitimEkrani } from './TanitimEkrani';
 import { renk } from './tema';
 import type { Ekran } from './tipler';
 
@@ -37,7 +38,8 @@ const ekranlar: Record<Ekran, () => React.JSX.Element> = {
 };
 
 function Govde() {
-  const { ekran } = useDurum();
+  const { ekran, tanitim } = useDurum();
+  if (tanitim) return <TanitimEkrani />;
   const Acik = ekranlar[ekran];
   return <Acik key={ekran} />;
 }

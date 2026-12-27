@@ -27,6 +27,9 @@ export function AraEkrani() {
           <Image source={require('./icon.png')} style={{ width: 38, height: 38, borderRadius: 10 }} accessibilityIgnoresInvertColors />
           <Yazi boyut={20} agirlik="siyah" accessibilityRole="header">Yol Üstü</Yazi>
         </Hap>}
+        orta={<View style={{ flex: 1, alignItems: 'flex-end' }}>
+          <Yuvarlak ad="Nasıl kullanılır?" bas={d.tanitimAc} golgeli><Yazi boyut={22} agirlik="siyah">?</Yazi></Yuvarlak>
+        </View>}
         sag={<Pressable onPress={() => d.git('acim')} accessibilityRole="button">
           <Hap koyu><Yazi boyut={17} agirlik="cokKalin" renk="#FFFFFF">Acıktım</Yazi></Hap>
         </Pressable>} />

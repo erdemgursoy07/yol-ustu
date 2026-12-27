@@ -5,6 +5,7 @@ export const ikonlar = {
   geri: 'M20 12H4M11 5l-7 7 7 7',
   sag: 'M9 5l7 7-7 7',
   sol: 'M15 5l-7 7 7 7',
+  bilgi: 'M12 11v7M12 6.500v.01',
   arti: 'M12 5v14M5 12h14',
   eksi: 'M5 12h14',
   tik: 'M5 12.5l5 5L19 7',

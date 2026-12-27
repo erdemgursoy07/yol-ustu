@@ -1,0 +1,73 @@
+# Yol Üstü
+
+**Ye. Gez. Dinlen.** Türkiye'de şehirler arası araba yolculuğunda nerede durulacağını gösteren mobil uygulama.
+
+81 il arasındaki **6.480 rotanın** hepsi çalışır. Uygulama yolun geçtiği illeri bulur ve yol üstündeki en iyi 3 yemek, 3 gezi ve 3 konaklama yerini önerir. iPhone ve Android aynı koddan çalışır (Expo / React Native).
+
+| Açılış | En iyi 3 | Yol şeridi | Plan |
+|---|---|---|---|
+| ![Açılış](acilis.png) | ![En iyi 3](rota.png) | ![Yol şeridi](serit.png) | ![Plan](plan.png) |
+
+## Telefonda çalıştırma
+
+1. Bilgisayara [Node.js](https://nodejs.org) kur (22.18 veya üstü).
+2. Telefona App Store ya da Google Play'den **Expo Go** uygulamasını kur.
+3. Proje klasöründe terminal aç ve sırayla yaz:
+
+   ```bash
+   npm install
+   npm start
+   ```
+
+4. Ekranda çıkan kare kodu telefonla okut. Telefon ve bilgisayar aynı Wi-Fi'da olmalı.
+
+Tarayıcıda görmek için: `npm run web`
+
+## Neyi nereden değiştiririm?
+
+| Ne | Dosya |
+|---|---|
+| Yemek yerleri | `yemek.json` |
+| Gezi yerleri | `gezi.json` |
+| Oteller | `konak.json` |
+| Puan, yorum sayısı, çalışma saatleri | `google-ornek.json` |
+| İllerin meşhur lezzetleri | `iller.json` |
+| Ana sayfadaki "Çok gidilen yollar" | `veri.ts` |
+| Renkler | `tema.ts` |
+| Açılış animasyonu ve süresi | `AcilisEkrani.tsx` |
+| Rota bulma ve en iyi 3 seçimi | `rota.ts` |
+| Uygulama adı ve ikon | `app.json`, `icon.png` |
+
+Mekân eklemek ve sıralamayı değiştirmek için: [mekan-ekleme.md](mekan-ekleme.md)
+
+## Nasıl çalışıyor?
+
+1. **Yol:** İller arası karayolu mesafelerinden en kısa yol bulunur (`mesafeler.json`).
+2. **Yerler:** Yolun geçtiği ve çok yakınındaki illerin yerleri alınır, her birinin yoldan kaç dakika saptırdığı hesaplanır.
+3. **En iyi 3:** Yol üçe bölünür, her parçadan puanı en yüksek yer seçilir. Böylece öneriler tek şehre yığılmaz. Az yorumlu yüksek puanlar öne geçmesin diye puan, yorum sayısıyla dengelenir.
+
+## Kontrol
+
+```bash
+npm run kontrol   # kod hatası var mı
+npm test          # 6.480 rota ve mekân verisi doğru mu
+```
+
+
+## Yayından önce yapılacaklar
+
+- [ ] Mekân listelerini gözden geçir (725 yer, il il)
+- [ ] `google-ornek.json` test içindir. Canlı Google Places verisine geç, Google'ın saklama ve gösterme kurallarını kontrol et. O zamana kadar bu depoyu **Private** tut.
+- [ ] Süreleri ve sapmaları gerçek rota servisiyle hesapla (şu an tahmini)
+- [ ] Gezi yerlerinin açık olduğunu doğrula, özellikle deprem bölgesindeki illerde
+- [ ] "Yol Üstü" adını App Store, Google Play ve TÜRKPATENT'te kontrol et
+- [ ] Gizlilik politikası hazırla
+- [ ] Apple Developer ve Google Play geliştirici hesaplarını aç
+
+API anahtarlarını bu depoya **yükleme**. `.env.local` dosyasında tut, bu dosya GitHub'a gitmez.
+
+## Veri kaynakları
+
+- İller arası mesafeler: [turkish_cities](https://github.com/sarslanoglu/turkish_cities), MIT lisansı, © 2020 Semih Arslanoglu. Osmangazi Köprüsü sonrası kısalan yollar elle güncellendi. Lisans metni: `lisanslar.md`
+- İl sınırları: [Natural Earth](https://www.naturalearthdata.com), kamu malı
+- Yazı tipi: Overpass, SIL Open Font License

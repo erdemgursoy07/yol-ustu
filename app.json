@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "Yol Üstü",
+    "slug": "yol-ustu",
+    "version": "1.1.0",
+    "orientation": "portrait",
+    "icon": "./icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#F47A42",
+        "foregroundImage": "./android-icon-foreground.png",
+        "monochromeImage": "./android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./favicon.png",
+      "lang": "tr",
+      "name": "Yol Üstü"
+    },
+    "description": "Türkiye yollarında yemek, gezi ve konaklama molaları. Ye. Gez. Dinlen.",
+    "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F47A42",
+          "image": "./splash-icon.png",
+          "imageWidth": 200
+        }
+      ]
+    ]
+  }
+}

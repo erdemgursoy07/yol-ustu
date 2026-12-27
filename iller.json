@@ -1,0 +1,569 @@
+[
+ {
+  "id": "adana",
+  "ad": "Adana",
+  "enlem": 36.991,
+  "boylam": 35.331,
+  "lezzet": "adana kebap"
+ },
+ {
+  "id": "adiyaman",
+  "ad": "Adıyaman",
+  "enlem": 37.764,
+  "boylam": 38.277,
+  "lezzet": "çiğ köfte"
+ },
+ {
+  "id": "afyonkarahisar",
+  "ad": "Afyonkarahisar",
+  "enlem": 38.76,
+  "boylam": 30.539,
+  "lezzet": "sucuk ve kaymak"
+ },
+ {
+  "id": "agri",
+  "ad": "Ağrı",
+  "enlem": 39.627,
+  "boylam": 43.022,
+  "lezzet": "abdigör köfte"
+ },
+ {
+  "id": "amasya",
+  "ad": "Amasya",
+  "enlem": 40.657,
+  "boylam": 35.837,
+  "lezzet": "bamya ve çörek"
+ },
+ {
+  "id": "ankara",
+  "ad": "Ankara",
+  "enlem": 39.933,
+  "boylam": 32.86,
+  "lezzet": "ankara tava"
+ },
+ {
+  "id": "antalya",
+  "ad": "Antalya",
+  "enlem": 36.897,
+  "boylam": 30.713,
+  "lezzet": "piyaz"
+ },
+ {
+  "id": "artvin",
+  "ad": "Artvin",
+  "enlem": 41.181,
+  "boylam": 41.821,
+  "lezzet": "kuymak"
+ },
+ {
+  "id": "aydin",
+  "ad": "Aydın",
+  "enlem": 37.838,
+  "boylam": 27.846,
+  "lezzet": "çöp şiş"
+ },
+ {
+  "id": "balikesir",
+  "ad": "Balıkesir",
+  "enlem": 39.762,
+  "boylam": 28.112,
+  "lezzet": "höşmerim"
+ },
+ {
+  "id": "bilecik",
+  "ad": "Bilecik",
+  "enlem": 40.143,
+  "boylam": 29.979,
+  "lezzet": "nohutlu mantı"
+ },
+ {
+  "id": "bingol",
+  "ad": "Bingöl",
+  "enlem": 39.063,
+  "boylam": 40.77,
+  "lezzet": "keldoş"
+ },
+ {
+  "id": "bitlis",
+  "ad": "Bitlis",
+  "enlem": 38.401,
+  "boylam": 42.109,
+  "lezzet": "büryan"
+ },
+ {
+  "id": "bolu",
+  "ad": "Bolu",
+  "enlem": 40.733,
+  "boylam": 31.608,
+  "lezzet": "kedi batmaz"
+ },
+ {
+  "id": "burdur",
+  "ad": "Burdur",
+  "enlem": 37.718,
+  "boylam": 30.282,
+  "lezzet": "burdur şiş"
+ },
+ {
+  "id": "bursa",
+  "ad": "Bursa",
+  "enlem": 40.188,
+  "boylam": 29.061,
+  "lezzet": "iskender kebap"
+ },
+ {
+  "id": "canakkale",
+  "ad": "Çanakkale",
+  "enlem": 40.147,
+  "boylam": 26.409,
+  "lezzet": "peynir helvası"
+ },
+ {
+  "id": "cankiri",
+  "ad": "Çankırı",
+  "enlem": 40.6,
+  "boylam": 33.616,
+  "lezzet": "yaren güveci"
+ },
+ {
+  "id": "corum",
+  "ad": "Çorum",
+  "enlem": 40.55,
+  "boylam": 34.954,
+  "lezzet": "leblebi ve iskilip dolması"
+ },
+ {
+  "id": "denizli",
+  "ad": "Denizli",
+  "enlem": 37.783,
+  "boylam": 29.096,
+  "lezzet": "denizli kebabı"
+ },
+ {
+  "id": "diyarbakir",
+  "ad": "Diyarbakır",
+  "enlem": 37.925,
+  "boylam": 40.211,
+  "lezzet": "ciğer kebabı"
+ },
+ {
+  "id": "edirne",
+  "ad": "Edirne",
+  "enlem": 41.677,
+  "boylam": 26.556,
+  "lezzet": "tava ciğer"
+ },
+ {
+  "id": "elazig",
+  "ad": "Elazığ",
+  "enlem": 38.675,
+  "boylam": 39.222,
+  "lezzet": "harput köfte"
+ },
+ {
+  "id": "erzincan",
+  "ad": "Erzincan",
+  "enlem": 39.747,
+  "boylam": 39.491,
+  "lezzet": "tulum peyniri"
+ },
+ {
+  "id": "erzurum",
+  "ad": "Erzurum",
+  "enlem": 39.906,
+  "boylam": 41.266,
+  "lezzet": "cağ kebabı"
+ },
+ {
+  "id": "eskisehir",
+  "ad": "Eskişehir",
+  "enlem": 39.767,
+  "boylam": 30.526,
+  "lezzet": "çibörek"
+ },
+ {
+  "id": "gaziantep",
+  "ad": "Gaziantep",
+  "enlem": 37.066,
+  "boylam": 37.378,
+  "lezzet": "beyran ve baklava"
+ },
+ {
+  "id": "giresun",
+  "ad": "Giresun",
+  "enlem": 40.917,
+  "boylam": 38.393,
+  "lezzet": "fındık ve pide"
+ },
+ {
+  "id": "gumushane",
+  "ad": "Gümüşhane",
+  "enlem": 40.461,
+  "boylam": 39.48,
+  "lezzet": "pestil ve köme"
+ },
+ {
+  "id": "hakkari",
+  "ad": "Hakkari",
+  "enlem": 37.577,
+  "boylam": 43.737,
+  "lezzet": "doğaba"
+ },
+ {
+  "id": "hatay",
+  "ad": "Hatay",
+  "enlem": 36.402,
+  "boylam": 36.35,
+  "lezzet": "künefe"
+ },
+ {
+  "id": "isparta",
+  "ad": "Isparta",
+  "enlem": 38.021,
+  "boylam": 31.079,
+  "lezzet": "fırın kebabı"
+ },
+ {
+  "id": "mersin",
+  "ad": "Mersin",
+  "enlem": 36.812,
+  "boylam": 34.642,
+  "lezzet": "tantuni"
+ },
+ {
+  "id": "istanbul",
+  "ad": "İstanbul",
+  "enlem": 41.008,
+  "boylam": 28.978,
+  "lezzet": "sultanahmet köftesi"
+ },
+ {
+  "id": "izmir",
+  "ad": "İzmir",
+  "enlem": 38.424,
+  "boylam": 27.143,
+  "lezzet": "boyoz ve kumru"
+ },
+ {
+  "id": "kars",
+  "ad": "Kars",
+  "enlem": 40.601,
+  "boylam": 43.097,
+  "lezzet": "kaz eti"
+ },
+ {
+  "id": "kastamonu",
+  "ad": "Kastamonu",
+  "enlem": 41.377,
+  "boylam": 33.776,
+  "lezzet": "etli ekmek"
+ },
+ {
+  "id": "kayseri",
+  "ad": "Kayseri",
+  "enlem": 38.721,
+  "boylam": 35.483,
+  "lezzet": "mantı ve pastırma"
+ },
+ {
+  "id": "kirklareli",
+  "ad": "Kırklareli",
+  "enlem": 41.736,
+  "boylam": 27.224,
+  "lezzet": "kırklareli köftesi"
+ },
+ {
+  "id": "kirsehir",
+  "ad": "Kırşehir",
+  "enlem": 39.146,
+  "boylam": 34.16,
+  "lezzet": "çirleme"
+ },
+ {
+  "id": "kocaeli",
+  "ad": "Kocaeli",
+  "enlem": 40.765,
+  "boylam": 29.941,
+  "lezzet": "pişmaniye"
+ },
+ {
+  "id": "konya",
+  "ad": "Konya",
+  "enlem": 37.875,
+  "boylam": 32.493,
+  "lezzet": "etliekmek"
+ },
+ {
+  "id": "kutahya",
+  "ad": "Kütahya",
+  "enlem": 39.42,
+  "boylam": 29.986,
+  "lezzet": "cimcik"
+ },
+ {
+  "id": "malatya",
+  "ad": "Malatya",
+  "enlem": 38.355,
+  "boylam": 38.334,
+  "lezzet": "kâğıt kebabı"
+ },
+ {
+  "id": "manisa",
+  "ad": "Manisa",
+  "enlem": 38.614,
+  "boylam": 27.43,
+  "lezzet": "akhisar köfte"
+ },
+ {
+  "id": "kahramanmaras",
+  "ad": "Kahramanmaraş",
+  "enlem": 37.575,
+  "boylam": 36.923,
+  "lezzet": "maraş dondurması"
+ },
+ {
+  "id": "mardin",
+  "ad": "Mardin",
+  "enlem": 37.313,
+  "boylam": 40.734,
+  "lezzet": "kaburga dolması"
+ },
+ {
+  "id": "mugla",
+  "ad": "Muğla",
+  "enlem": 37.215,
+  "boylam": 28.363,
+  "lezzet": "çökertme kebabı"
+ },
+ {
+  "id": "mus",
+  "ad": "Muş",
+  "enlem": 38.735,
+  "boylam": 41.491,
+  "lezzet": "hez dolması"
+ },
+ {
+  "id": "nevsehir",
+  "ad": "Nevşehir",
+  "enlem": 38.625,
+  "boylam": 34.714,
+  "lezzet": "testi kebabı"
+ },
+ {
+  "id": "nigde",
+  "ad": "Niğde",
+  "enlem": 37.97,
+  "boylam": 34.677,
+  "lezzet": "niğde tava"
+ },
+ {
+  "id": "ordu",
+  "ad": "Ordu",
+  "enlem": 40.986,
+  "boylam": 37.88,
+  "lezzet": "pancar çorbası"
+ },
+ {
+  "id": "rize",
+  "ad": "Rize",
+  "enlem": 41.026,
+  "boylam": 40.518,
+  "lezzet": "kuru fasulye"
+ },
+ {
+  "id": "sakarya",
+  "ad": "Sakarya",
+  "enlem": 40.789,
+  "boylam": 30.406,
+  "lezzet": "ıslama köfte"
+ },
+ {
+  "id": "samsun",
+  "ad": "Samsun",
+  "enlem": 41.28,
+  "boylam": 36.336,
+  "lezzet": "bafra pidesi"
+ },
+ {
+  "id": "siirt",
+  "ad": "Siirt",
+  "enlem": 37.927,
+  "boylam": 41.942,
+  "lezzet": "büryan ve perde pilavı"
+ },
+ {
+  "id": "sinop",
+  "ad": "Sinop",
+  "enlem": 42.028,
+  "boylam": 35.152,
+  "lezzet": "sinop mantısı"
+ },
+ {
+  "id": "sivas",
+  "ad": "Sivas",
+  "enlem": 39.751,
+  "boylam": 37.015,
+  "lezzet": "sivas köftesi"
+ },
+ {
+  "id": "tekirdag",
+  "ad": "Tekirdağ",
+  "enlem": 40.978,
+  "boylam": 27.512,
+  "lezzet": "tekirdağ köftesi"
+ },
+ {
+  "id": "tokat",
+  "ad": "Tokat",
+  "enlem": 40.324,
+  "boylam": 36.552,
+  "lezzet": "tokat kebabı"
+ },
+ {
+  "id": "trabzon",
+  "ad": "Trabzon",
+  "enlem": 41.003,
+  "boylam": 39.717,
+  "lezzet": "akçaabat köftesi"
+ },
+ {
+  "id": "tunceli",
+  "ad": "Tunceli",
+  "enlem": 39.106,
+  "boylam": 39.548,
+  "lezzet": "babuko"
+ },
+ {
+  "id": "sanliurfa",
+  "ad": "Şanlıurfa",
+  "enlem": 37.167,
+  "boylam": 38.795,
+  "lezzet": "ciğer ve çiğ köfte"
+ },
+ {
+  "id": "usak",
+  "ad": "Uşak",
+  "enlem": 38.674,
+  "boylam": 29.406,
+  "lezzet": "tarhana"
+ },
+ {
+  "id": "van",
+  "ad": "Van",
+  "enlem": 38.501,
+  "boylam": 43.373,
+  "lezzet": "van kahvaltısı"
+ },
+ {
+  "id": "yozgat",
+  "ad": "Yozgat",
+  "enlem": 39.821,
+  "boylam": 34.809,
+  "lezzet": "testi kebabı"
+ },
+ {
+  "id": "zonguldak",
+  "ad": "Zonguldak",
+  "enlem": 41.453,
+  "boylam": 31.789,
+  "lezzet": "zonguldak simidi"
+ },
+ {
+  "id": "aksaray",
+  "ad": "Aksaray",
+  "enlem": 38.369,
+  "boylam": 34.03,
+  "lezzet": "aksaray tava"
+ },
+ {
+  "id": "bayburt",
+  "ad": "Bayburt",
+  "enlem": 40.26,
+  "boylam": 40.228,
+  "lezzet": "tel helva"
+ },
+ {
+  "id": "karaman",
+  "ad": "Karaman",
+  "enlem": 37.181,
+  "boylam": 33.222,
+  "lezzet": "batırık"
+ },
+ {
+  "id": "kirikkale",
+  "ad": "Kırıkkale",
+  "enlem": 39.84,
+  "boylam": 33.509,
+  "lezzet": "keskin tava"
+ },
+ {
+  "id": "batman",
+  "ad": "Batman",
+  "enlem": 37.889,
+  "boylam": 41.129,
+  "lezzet": "perde pilavı"
+ },
+ {
+  "id": "sirnak",
+  "ad": "Şırnak",
+  "enlem": 37.519,
+  "boylam": 42.454,
+  "lezzet": "serbidev"
+ },
+ {
+  "id": "bartin",
+  "ad": "Bartın",
+  "enlem": 41.638,
+  "boylam": 32.334,
+  "lezzet": "amasra salatası"
+ },
+ {
+  "id": "ardahan",
+  "ad": "Ardahan",
+  "enlem": 41.113,
+  "boylam": 42.702,
+  "lezzet": "kaz ve kaşar"
+ },
+ {
+  "id": "igdir",
+  "ad": "Iğdır",
+  "enlem": 39.92,
+  "boylam": 44.044,
+  "lezzet": "taş köfte"
+ },
+ {
+  "id": "yalova",
+  "ad": "Yalova",
+  "enlem": 40.655,
+  "boylam": 29.284,
+  "lezzet": "termal ve deniz ürünleri"
+ },
+ {
+  "id": "karabuk",
+  "ad": "Karabük",
+  "enlem": 41.196,
+  "boylam": 32.623,
+  "lezzet": "bükme ve safran"
+ },
+ {
+  "id": "kilis",
+  "ad": "Kilis",
+  "enlem": 36.717,
+  "boylam": 37.115,
+  "lezzet": "kilis tava"
+ },
+ {
+  "id": "osmaniye",
+  "ad": "Osmaniye",
+  "enlem": 37.075,
+  "boylam": 36.246,
+  "lezzet": "yer fıstığı"
+ },
+ {
+  "id": "duzce",
+  "ad": "Düzce",
+  "enlem": 40.839,
+  "boylam": 31.163,
+  "lezzet": "çerkez tavuğu"
+ }
+]

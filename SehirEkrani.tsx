@@ -42,7 +42,7 @@ export function SehirEkrani() {
         {!q && (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 18 }}>
             {harfler.map((h) => (
-              <Pressable key={h} onPress={() => { Keyboard.dismiss(); setHarf(h === harf ? null : h); }} accessibilityRole="button" accessibilityLabel={`${h} harfi`} accessibilityState={{ selected: h === harf }}
+              <Pressable key={h} onPress={() => { Keyboard.dismiss(); setHarf(h === harf ? null : h); }} accessibilityRole="button" accessibilityLabel={`${h} harfi`} aria-selected={h === harf}
                 style={{ width: (d.boyut.w - 40 - 36) / 7 - 0.1, height: alcak ? 40 : 46, borderRadius: 14, backgroundColor: h === harf ? renk.turuncu : renk.gri, alignItems: 'center', justifyContent: 'center' }}>
                 <Yazi boyut={19} agirlik="cokKalin">{h}</Yazi>
               </Pressable>
@@ -54,7 +54,7 @@ export function SehirEkrani() {
           {liste.map((i) => {
             const acik = i.id === secili;
             return (
-              <Pressable key={i.id} onPress={() => { Keyboard.dismiss(); d.sehirSec(i.id); }} accessibilityRole="button" accessibilityLabel={i.ad} accessibilityState={{ selected: acik }}
+              <Pressable key={i.id} onPress={() => { Keyboard.dismiss(); d.sehirSec(i.id); }} accessibilityRole="button" accessibilityLabel={i.ad} aria-selected={acik}
                 style={{ width: (d.boyut.w - 40 - 16) / 3 - 0.1, height: alcak ? 46 : 56, borderRadius: 16, borderWidth: 2, borderColor: acik ? renk.turuncu : renk.cizgi, backgroundColor: acik ? renk.turuncuAcik : renk.kagit, alignItems: 'center', justifyContent: 'center' }}>
                 <Yazi boyut={16} agirlik="cokKalin" numberOfLines={1}>{KISA[i.id] ?? i.ad}</Yazi>
               </Pressable>

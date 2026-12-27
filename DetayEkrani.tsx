@@ -8,7 +8,7 @@ import { useDurum } from './durum';
 import { appleYer, googleYer } from './haritaLinki';
 import { molasizVaris, saatYazisi, sureYaz } from './plan';
 import { renk } from './tema';
-import { googleBilgisi, iller, saatBul } from './veri';
+import { googleBilgisi, iller } from './veri';
 import { varisNotu } from './varisNotu';
 
 export function DetayEkrani() {
@@ -18,7 +18,7 @@ export function DetayEkrani() {
   const g = googleBilgisi(y.id);
   const planda = d.planda.includes(y.id);
   const varis = molasizVaris(y, d.kalkis);
-  const not = varisNotu(y, varis);
+  const not = varisNotu(y, varis, d.saatBul);
   const lezzet = iller.find((i) => i.id === y.il)!.lezzet;
   const yerler = useMemo(() => [y], [y]);
   const odak = useMemo(() => [{ enlem: y.enlem - 0.18, boylam: y.boylam - 0.25 }, { enlem: y.enlem + 0.18, boylam: y.boylam + 0.25 }], [y]);
@@ -28,7 +28,7 @@ export function DetayEkrani() {
     : `Yolu bölmek için ${y.ilAd} iyi bir nokta. Google'da ${sayiYaz(g?.yorum ?? 0)} kişi burayı değerlendirmiş.`);
   const bilgiler = [
     [g ? puanYaz(g.puan) : `~${y.km}. km`, g ? 'Google puanı' : 'yolun neresinde'],
-    [y.molaDk === null ? '24 saat' : saatYazisi(saatBul(y.id, Math.floor(varis / 1440))), y.molaDk === null ? 'giriş' : 'o gün'],
+    [y.molaDk === null ? '24 saat' : saatYazisi(d.saatBul(y.id, Math.floor(varis / 1440))), y.molaDk === null ? 'giriş' : 'o gün'],
     [`~${y.sapmaDk} dk`, 'yoldan sapma'],
     [y.molaDk === null ? '1 gece' : sureYaz(y.molaDk), 'önerilen mola'],
   ];

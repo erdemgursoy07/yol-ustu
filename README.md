@@ -33,6 +33,8 @@ Tarayıcıda görmek için: `npm run web`
 | Puan, yorum sayısı, çalışma saatleri | `google-ornek.json` |
 | İllerin meşhur lezzetleri | `iller.json` |
 | Şehir seçiminde ilk görünen iller | `veri.ts` |
+| "Buradan ne alınır?" ürünleri | `yoresel.json` |
+| Bayram ve tatil günleri (her yıl güncelle) | `gun.ts` |
 | Renkler | `tema.ts` |
 | Açılış animasyonu ve süresi | `AcilisEkrani.tsx` |
 | Rota bulma ve en iyi 5 seçimi | `rota.ts` |
@@ -48,7 +50,12 @@ Mekân eklemek ve sıralamayı değiştirmek için: [mekan-ekleme.md](mekan-ekle
 2. **Yerler:** Yolun geçtiği ve çok yakınındaki illerin yerleri alınır, her birinin yoldan kaç dakika saptırdığı hesaplanır.
 3. **En iyi 5:** Yol beşe bölünür, her parçadan puanı en yüksek yer seçilir. Böylece öneriler tek şehre yığılmaz. Az yorumlu yüksek puanlar öne geçmesin diye puan, yorum sayısıyla dengelenir.
 4. **En iyi yol:** Seçilen yerler en kısa sıraya dizilir. Düğmeye basınca kapalı yere denk gelmeyen, istenen saate en yakın kalkış bulunur (en fazla 6 saat kaydırır).
-5. **Acıktım:** Konuma ya da seçilen ile göre öndeki en yakın, o an açık yemek yerini bulur. Konum telefondan çıkmaz, hiçbir yere kaydedilmez.
+5. **Kapalı yerler:** Vardığında kapalı olacak yerler ayrı bölümde durur ve plana girse bile yola katılmaz. Planda yerine açık bir yer önerilir.
+6. **Gün seçimi:** Açık ve kapalı yerler yola çıkılan günün saatlerine göre çıkar. Bayramlarda uyarı görünür.
+7. **Dönüş:** Dönüş için ayrı gün ve plan yapılır, gidişte durulan yerler tekrar önerilmez.
+8. **Yol havası:** Her ilin, oradan geçilecek saatteki tahmini gösterilir (en fazla 15 gün sonrası). İl merkezlerinin konumu Open-Meteo'ya gönderilir, kullanıcının konumu gönderilmez.
+9. **Buradan ne alınır?** Yolun geçtiği illerin meşhur ürünleri.
+10. **Acıktım:** Konuma ya da seçilen ile göre öndeki en yakın, o an açık yemek yerini bulur. Konum telefondan çıkmaz, hiçbir yere kaydedilmez.
 
 ## Kontrol
 
@@ -65,6 +72,8 @@ npm test          # 6.480 rota ve mekân verisi doğru mu
 - [ ] Süreleri ve sapmaları gerçek rota servisiyle hesapla (şu an tahmini)
 - [ ] Gezi yerlerinin açık olduğunu doğrula, özellikle deprem bölgesindeki illerde
 - [ ] "Yol Üstü" adını App Store, Google Play ve TÜRKPATENT'te kontrol et
+- [ ] Yöresel ürün listesini gözden geçir (81 il)
+- [ ] Hava servisi: Open-Meteo'nun ücretsiz hali ticari olmayan kullanım içindir. Uygulama para kazanacaksa ücretli plana geç
 - [ ] Gizlilik politikası hazırla
 - [ ] Apple Developer ve Google Play geliştirici hesaplarını aç
 
@@ -74,4 +83,5 @@ API anahtarlarını bu depoya **yükleme**. `.env.local` dosyasında tut, bu dos
 
 - İller arası mesafeler: [turkish_cities](https://github.com/sarslanoglu/turkish_cities), MIT lisansı, © 2020 Semih Arslanoglu. Osmangazi Köprüsü sonrası kısalan yollar elle güncellendi. Lisans metni: `lisanslar.md`
 - İl sınırları: [Natural Earth](https://www.naturalearthdata.com), kamu malı
+- Hava tahmini: [Open-Meteo](https://open-meteo.com), CC BY 4.0
 - Yazı tipi: Overpass, SIL Open Font License

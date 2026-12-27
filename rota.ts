@@ -118,8 +118,8 @@ export function rotaYap(veri: Veri, baslaId: string, bitisId: string): Rota {
  * en yüksek puanlı yer seçilir; böylece öneriler tek şehre yığılmaz. Başlangıç ve bitiş ili
  * ancak arada yeterli yer yoksa kullanılır.
  */
-export function enIyiSec(rota: Rota, kategori: Kategori, puanla: (y: Yer) => number, adet = 5): RotaYeri[] {
-  const hepsi = rota.yerler.filter((y) => y.kategori === kategori);
+export function enIyiSec(rota: Rota, kategori: Kategori, puanla: (y: Yer) => number, adet = 5, uygun: (y: RotaYeri) => boolean = () => true): RotaYeri[] {
+  const hepsi = rota.yerler.filter((y) => y.kategori === kategori && uygun(y));
   const uc = (y: Yer) => y.il === rota.baslangic.id || y.il === rota.bitis.id;
   const yakin = hepsi.filter((y) => !uc(y) && y.sapmaDk <= (kategori === 'gezi' ? 75 : 40));
   const secilen: RotaYeri[] = [];

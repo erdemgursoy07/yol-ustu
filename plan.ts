@@ -25,7 +25,7 @@ export function gunSaati(g: GoogleBilgi | undefined, gun: number): GunSaati | un
 
 export function saatYazisi(s: GunSaati | undefined) {
   if (s === undefined) return "Google'a bak";
-  if (s === null) return 'Bugün kapalı';
+  if (s === null) return 'Kapalı';
   if (s[0] === 0 && s[1] >= GUN) return '24 saat';
   return `${saatYaz(s[0])}–${saatYaz(s[1])}`.replaceAll(':', '.');
 }
@@ -97,6 +97,34 @@ export type SaatBul = (yerId: string, gun: number) => GunSaati | undefined;
 
 export const kapaliDuraklar = (duraklar: PlanDuragi[], saatBul: SaatBul) =>
   duraklar.filter((d) => ['erken', 'gec', 'kapali'].includes(acikMi(d.varis, saatBul(d.yer.id, Math.floor(d.varis / GUN)))));
+
+/**
+ * Vardığında kapalı olan yerleri yoldan çıkarır. Biri çıkınca sonrakilerin saati değiştiği için
+ * hesap her seferinde yenilenir.
+ */
+export function kapalilariAyir(rota: Rota, sira: RotaYeri[], kalkis: number, saatBul: SaatBul) {
+  let acik = sira;
+  const kapali: RotaYeri[] = [];
+  for (;;) {
+    const [ilk] = kapaliDuraklar(planYap(rota, acik, kalkis).duraklar, saatBul);
+    if (!ilk) return { acik, kapali };
+    kapali.push(ilk.yer);
+    acik = acik.filter((y) => y !== ilk.yer);
+  }
+}
+
+/** Kapalı yerin yerine: aynı türden, yakınında, vardığında açık ve öbür molaları bozmayan en iyi yer. */
+export function yerineOner(rota: Rota, kapali: RotaYeri, acik: RotaYeri[], haric: string[], kalkis: number, saatBul: SaatBul, deger: (y: RotaYeri) => number): PlanDuragi | null {
+  const adaylar = rota.yerler
+    .filter((y) => y.kategori === kapali.kategori && !haric.includes(y.id) && y.sapmaDk <= (y.kategori === 'gezi' ? 75 : 40))
+    .map((y) => ({ y, puan: deger(y) - Math.abs(y.dk - kapali.dk) / 90 }))
+    .sort((a, b) => b.puan - a.puan);
+  for (const { y } of adaylar) {
+    const p = planYap(rota, [...acik, y].sort((a, b) => a.dk - b.dk), kalkis);
+    if (!kapaliDuraklar(p.duraklar, saatBul).length) return p.duraklar.find((d) => d.yer === y) ?? null;
+  }
+  return null;
+}
 
 /** En iyi yol: en kısa sıra ve durakların hepsinin açık olduğu, istenen saate en yakın kalkış. */
 export function enIyiYol(rota: Rota, yerler: RotaYeri[], kalkis: number, saatBul: SaatBul) {

@@ -2,19 +2,23 @@ import { useState } from 'react';
 import { Image, Pressable, View } from 'react-native';
 import { Harita } from './Harita';
 import { ikonlar } from './Ikon';
-import { Dugme, Hap, Levha, SaatSecici, UstSerit, Yuvarlak } from './ortak';
+import { Dugme, Hap, KucukDugme, Levha, SaatSecici, UstSerit, Yuvarlak } from './ortak';
 import { Yazi } from './Yazi';
 import { useDurum } from './durum';
+import { bugun, gunEkle, gunYaz, tatil } from './gun';
 import { saatYaz } from './plan';
 import { renk } from './tema';
 
 export function AraEkrani() {
   const d = useDurum();
-  const [levha, setLevha] = useState(346);
+  const [levha, setLevha] = useState(406);
   const uclar = [
     { uc: 'nereden' as const, etiket: 'Nereden', ad: d.rota.baslangic.ad, renk: renk.yazi },
     { uc: 'nereye' as const, etiket: 'Nereye', ad: d.rota.bitis.ad, renk: renk.turuncu },
   ];
+  const [bu, yarin] = [bugun(), gunEkle(bugun(), 1)];
+  const baskaGun = d.tarih > yarin;
+  const bayram = tatil(d.tarih);
   return (
     <>
       <Harita rota={d.rota} boyut={d.boyut} ust={70} alt={levha} />
@@ -42,7 +46,13 @@ export function AraEkrani() {
             <Yuvarlak ikon={ikonlar.degistir} ad="Yönü değiştir" bas={d.yonDegistir} boyut={54} golgeli />
           </View>
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: 14, paddingLeft: 4 }}>
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+          <KucukDugme yazi="Bugün" secili={d.tarih === bu} bas={() => d.setTarih(bu)} />
+          <KucukDugme yazi="Yarın" secili={d.tarih === yarin} bas={() => d.setTarih(yarin)} />
+          <KucukDugme yazi={baskaGun ? gunYaz(d.tarih) : 'Gün seç'} ad={baskaGun ? `${gunYaz(d.tarih)}, günü değiştir` : undefined} secili={baskaGun} bas={() => d.git('gun')} />
+        </View>
+        {bayram && <Yazi boyut={14} renk={renk.uyari} numberOfLines={1} style={{ marginTop: 8, textAlign: 'center' }}>{bayram}: saatler değişebilir, gitmeden ara</Yazi>}
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: 12, paddingLeft: 4 }}>
           <Yazi boyut={17} agirlik="kalin">Kalkış saati</Yazi>
           <SaatSecici saat={saatYaz(d.kalkis)} degistir={(f) => d.setKalkis((d.kalkis + f + 1440) % 1440)} />
         </View>

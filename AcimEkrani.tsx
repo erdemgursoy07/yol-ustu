@@ -7,11 +7,12 @@ import { ikonlar } from './Ikon';
 import { Dugme, Hap, Levha, puanYaz, UstSerit, Yuvarlak } from './ortak';
 import { Yazi } from './Yazi';
 import { useDurum } from './durum';
+import { bugun } from './gun';
 import { googleYer } from './haritaLinki';
 import { acikMi, sureYaz } from './plan';
 import { yoldakiYer } from './rota';
 import { renk } from './tema';
-import { degeri, googleBilgisi, saatBul } from './veri';
+import { degeri, googleBilgisi, saatBulucu } from './veri';
 
 type Konum = { enlem: number; boylam: number };
 
@@ -40,6 +41,8 @@ export function AcimEkrani() {
 
   const bulunan = useMemo(() => {
     if (!konum) return [];
+    // Acıktım hep şu an içindir, seçilen gün için değil.
+    const saatBul = saatBulucu(bugun());
     const ben = yoldakiYer(d.rota, konum).dk;
     return d.rota.yerler
       .filter((y) => y.kategori === 'yemek' && y.dk >= ben - 5 && y.sapmaDk <= 40)

@@ -1,9 +1,8 @@
-import { acikMi, saatYaz } from './plan';
+import { acikMi, saatYaz, type SaatBul } from './plan';
 import type { RotaYeri } from './tipler';
-import { saatBul } from './veri';
 
 /** Yere varıldığında açık mı? Kartlarda kısa, mekân sayfasında uzun hali görünür. */
-export function varisNotu(y: RotaYeri, varis: number) {
+export function varisNotu(y: RotaYeri, varis: number, saatBul: SaatBul) {
   if (y.molaDk === null) return { kapali: false, kisa: 'fiyatı önceden sor', uzun: 'Oda durumunu ve fiyatı yola çıkmadan sor.' };
   const s = saatBul(y.id, Math.floor(varis / 1440));
   const v = saatYaz(varis);

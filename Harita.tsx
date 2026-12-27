@@ -1,6 +1,7 @@
 // Ekranın arkasını kaplayan Türkiye haritası. Rotaya yakınlaşır, levhanın altında kalan yeri kullanmaz.
 import { memo, useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { G, Path } from 'react-native-svg';
 import { kategoriBul, renk } from './tema';
 import type { Rota, RotaYeri } from './tipler';
@@ -38,7 +39,8 @@ export interface HaritaProps {
   ac?: (y: RotaYeri) => void;
 }
 
-export function Harita({ rota, boyut, ust, alt, yerler = [], secili, etiket, planda = [], ben, odak, ac }: HaritaProps) {
+export function Harita({ rota, boyut, ust: ustSerit, alt, yerler = [], secili, etiket, planda = [], ben, odak, ac }: HaritaProps) {
+  const ust = ustSerit + useSafeAreaInsets().top;
   const g = useMemo(() => {
     const noktalar = (odak ?? [...rota.cizgi, ...yerler]).map(izdusum);
     const xs = noktalar.map((p) => p.x);

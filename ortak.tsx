@@ -55,7 +55,20 @@ export const Hap = ({ children, koyu, stil }: { children: ReactNode; koyu?: bool
   <View style={[{ height: 52, borderRadius: 26, backgroundColor: koyu ? renk.yazi : renk.kagit, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 18 }, golge, stil]}>{children}</View>
 );
 
-export function RotaBasligi({ ad, alt }: { ad: string; alt: string }) {
+export function RotaBasligi({ ad, alt, bas }: { ad: string; alt: string; /** Verilirse başlık günü değiştirme düğmesi olur. */ bas?: () => void }) {
+  if (bas) {
+    return (
+      <Pressable onPress={bas} accessibilityRole="button" accessibilityLabel={`${ad}, ${alt}. Günü değiştir`} style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.7 : 1 })}>
+        <Hap stil={{ paddingHorizontal: 10, flexDirection: 'row', gap: 8 }}>
+          <Ikon d={ikonlar.takvim} renk={renk.yazi} boyut={20} kalinlik={2.1} />
+          <View style={{ flexShrink: 1 }}>
+            <Yazi boyut={ad.length > 20 ? 14 : 17} agirlik="siyah" numberOfLines={1}>{ad}</Yazi>
+            <Yazi boyut={14} renk={renk.soluk} numberOfLines={1}>{alt}</Yazi>
+          </View>
+        </Hap>
+      </Pressable>
+    );
+  }
   return (
     <Hap stil={{ flex: 1, paddingHorizontal: 8 }}>
       <Yazi boyut={ad.length > 20 ? 14 : 17} agirlik="siyah" numberOfLines={1} accessibilityRole="header">{ad}</Yazi>
@@ -85,3 +98,24 @@ export function SaatSecici({ saat, degistir }: { saat: string; degistir: (fark: 
     </View>
   );
 }
+
+/** Ekrana sığmayan listeler için sayfa düğmeleri. */
+export function Sayfalar({ sayfa, toplam, degistir, ad }: { sayfa: number; toplam: number; degistir: (s: number) => void; ad: string }) {
+  if (toplam < 2) return null;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14, marginBottom: 10 }}>
+      <Yuvarlak ikon={ikonlar.sol} ad={`Önceki ${ad}`} bas={() => degistir(Math.max(0, sayfa - 1))} boyut={42} zemin={renk.gri} />
+      <Yazi agirlik="kalin">{sayfa + 1} / {toplam}</Yazi>
+      <Yuvarlak ikon={ikonlar.sag} ad={`Sonraki ${ad}`} bas={() => degistir(Math.min(toplam - 1, sayfa + 1))} boyut={42} zemin={renk.gri} />
+    </View>
+  );
+}
+
+/** Yan yana duran küçük düğmeler. */
+export const KucukDugme = ({ yazi, ikon, bas, uyari, secili, ad }: { yazi: string; ikon?: string; bas: () => void; uyari?: boolean; secili?: boolean; ad?: string }) => (
+  <Pressable onPress={bas} accessibilityRole="button" accessibilityLabel={ad ?? yazi} aria-selected={secili}
+    style={({ pressed }) => ({ flex: 1, height: 46, borderRadius: 16, borderWidth: 2, borderColor: uyari || secili ? renk.turuncu : renk.cizgi, backgroundColor: uyari || secili ? renk.turuncuAcik : renk.kagit, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, opacity: pressed ? 0.7 : 1 })}>
+    {ikon && <Ikon d={ikon} renk={renk.yazi} boyut={20} kalinlik={2.1} />}
+    <Yazi boyut={15} agirlik="cokKalin" numberOfLines={1} style={{ flexShrink: 1 }}>{yazi}</Yazi>
+  </Pressable>
+);

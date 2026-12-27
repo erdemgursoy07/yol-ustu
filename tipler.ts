@@ -1,5 +1,5 @@
 export type Kategori = 'yemek' | 'gezi' | 'konak';
-export type Ekran = 'ara' | 'sehir' | 'rota' | 'detay' | 'plan' | 'acim';
+export type Ekran = 'ara' | 'sehir' | 'rota' | 'detay' | 'plan' | 'acim' | 'gun' | 'hava' | 'al';
 
 export interface Il {
   id: string;
